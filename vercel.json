@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "framework": null,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/manifest.json", "destination": "/pwa/manifest.json" },
+    { "source": "/icon.svg", "destination": "/pwa/icon.svg" },
+    { "source": "/sw.js", "destination": "/pwa/sw.js" },
+    { "source": "/", "destination": "/pwa/index.html" },
+    { "source": "/(.*)", "destination": "/pwa/index.html" }
+  ]
+}

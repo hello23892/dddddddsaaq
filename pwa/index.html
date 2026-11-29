@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="대원 투데이" />
+  <meta name="theme-color" id="meta-theme-color" content="#101012" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>대원 투데이 Ultimate · 대원국제중학교</title>
+  <style>
+    /* =========================================================================
+       TOSS DARK MODE (Default) & TOSS LIGHT MODE
+       ========================================================================= */
+    :root {
+      --bg: #101012;
+      --surface: #1C1C1F;
+      --elevated: #242429;
+      --subtle: #161619;
+      --border: #2B2B31;
+      --divider: #222227;
+      --card-shadow: none;
+      --nav-bg: rgba(20, 20, 24, 0.88);
+      --toast-bg: rgba(36, 36, 42, 0.96);
+      --skel-a: #222227;
+      --skel-b: #2C2C34;
+
+      --primary: #3182F6;
+      --primary-soft: rgba(49, 130, 246, 0.14);
+      --red: #F04452;
+      --red-soft: rgba(240, 68, 82, 0.14);
+      --yellow: #FF9F0A;
+      --yellow-soft: rgba(255, 159, 10, 0.15);
+      --green: #20C997;
+      --green-soft: rgba(32, 201, 151, 0.14);
+      --ai: #8B92FF;
+      --ai-soft: rgba(139, 146, 255, 0.15);
+
+      --text-1: #F2F4F6;
+      --text-2: #B0B8C1;
+      --text-3: #8B95A1;
+      --text-4: #6B7684;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F2F4F6;
+      --surface: #FFFFFF;
+      --elevated: #F9FAFB;
+      --subtle: #E8EBEE;
+      --border: #E5E8EB;
+      --divider: #ECEEF0;
+      --card-shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+      --toast-bg: rgba(25, 31, 40, 0.94);
+      --skel-a: #E8EBEE;
+      --skel-b: #F4F6F8;
+
+      --primary: #3182F6;
+      --primary-soft: rgba(49, 130, 246, 0.11);
+      --red: #E53945;
+      --red-soft: rgba(229, 57, 69, 0.11);
+      --yellow: #D97706;
+      --yellow-soft: rgba(217, 119, 6, 0.12);
+      --green: #0FA97F;
+      --green-soft: rgba(15, 169, 127, 0.11);
+      --ai: #6366F1;
+      --ai-soft: rgba(99, 102, 241, 0.11);
+
+      --text-1: #191F28;
+      --text-2: #4E5968;
+      --text-3: #6B7684;
+      --text-4: #8B95A1;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text-1);
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      transition: background-color 0.25s ease, color 0.2s ease;
+    }
+
+    /* Splash */
+    #splash {
+      position: fixed; inset: 0; z-index: 120; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      transition: opacity 0.4s var(--ease-spring), transform 0.4s var(--ease-spring);
+    }
+    #splash.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .splash-logo {
+      width: 68px; height: 68px; border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--card-shadow);
+      display: grid; place-items: center; font-size: 24px; font-weight: 800; letter-spacing: -1px;
+      position: relative; animation: splashPop 0.46s var(--ease-bounce) both;
+    }
+    .splash-logo::after {
+      content: ""; position: absolute; top: 12px; right: 12px;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+    }
+    .splash-sub { font-size: 13px; font-weight: 700; color: var(--text-3); animation: fadeIn 0.4s ease 0.1s both; }
+
+    /* Shell */
+    .app-shell {
+      max-width: 430px; margin: 0 auto; min-height: 100%;
+      display: flex; flex-direction: column; background: var(--bg);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      transition: background-color 0.25s ease;
+    }
+    main { flex: 1; padding: 16px 20px 30px; }
+    .hidden { display: none !important; }
+
+    /* Animations */
+    @keyframes splashPop { from { opacity: 0; transform: scale(0.84) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cardRise { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes sheetUp { from { opacity: 0; transform: translateY(42px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes shimmer { 0% { background-position: -220% 0; } 100% { background-position: 220% 0; } }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes aiFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px) scale(0.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+    .stagger > * { animation: cardRise 0.4s var(--ease-spring) both; }
+    .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+    .stagger > *:nth-child(2) { animation-delay: 0.05s; }
+    .stagger > *:nth-child(3) { animation-delay: 0.08s; }
+    .stagger > *:nth-child(4) { animation-delay: 0.11s; }
+    .stagger > *:nth-child(5) { animation-delay: 0.14s; }
+    .stagger > *:nth-child(6) { animation-delay: 0.17s; }
+    .stagger > *:nth-child(7) { animation-delay: 0.20s; }
+    .stagger > *:nth-child(8) { animation-delay: 0.23s; }
+    .spinning { display: inline-block; animation: spin 0.85s linear infinite; }
+
+    .skel {
+      height: 15px; border-radius: 8px; margin: 8px 0;
+      background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%);
+      background-size: 200% 100%; animation: shimmer 1.25s ease-in-out infinite;
+    }
+    .skel.sm { width: 42%; height: 12px; }
+    .skel.md { width: 72%; }
+    .skel.lg { width: 92%; height: 20px; }
+
+    /* Typography */
+    h1 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.6px; }
+    h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.35px; }
+    .sub { font-size: 13px; color: var(--text-3); margin-top: 4px; line-height: 1.48; }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--divider); box-shadow: var(--card-shadow);
+      border-radius: 22px; padding: 19px; margin-top: 13px;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+    .card-clickable { cursor: pointer; }
+    .card-clickable:active { transform: scale(0.975); }
+
+    /* Traffic Light Priority Left Accent Cards */
+    .prio-card { position: relative; overflow: hidden; padding-left: 22px; }
+    .prio-card::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    }
+    .prio-red::before { background: var(--red); }
+    .prio-yellow::before { background: var(--yellow); }
+    .prio-green::before { background: var(--green); }
+
+    /* Traffic Light Summary Bar (Red / Yellow / Green) */
+    .traffic-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .traffic-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 16px; border: 1px solid var(--divider);
+      background: var(--surface); box-shadow: var(--card-shadow); color: var(--text-1);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .traffic-pill.active-red { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .traffic-pill.active-yellow { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+    .traffic-pill.active-green { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .t-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .t-dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .t-dot.yellow { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+    .t-dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Folder / App-Icon Grid (3 columns, Toss style) */
+    .folder-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 13px;
+    }
+    .folder-tile {
+      position: relative;
+      background: var(--surface); border: 1px solid var(--divider); box-shadow: var(--card-shadow);
+      border-radius: 20px; padding: 17px 8px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      color: var(--text-1); text-align: center;
+      transition: transform 0.18s var(--ease-spring), background 0.16s, border-color 0.16s;
+    }
+    .folder-tile:hover { border-color: var(--border); }
+    .folder-tile:active { transform: scale(0.95); background: var(--elevated); }
+    .folder-ico {
+      width: 38px; height: 38px; display: grid; place-items: center;
+    }
+    .folder-ico svg { width: 34px; height: 34px; }
+    .folder-label { font-size: 13px; font-weight: 700; letter-spacing: -0.3px; color: var(--text-1); }
+    .folder-corner {
+      position: absolute; top: 8px; right: 8px;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Pill Bottom Navigation (matches reference) */
+    nav.tab-bar {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      width: calc(100% - 28px); max-width: 402px;
+      background: var(--nav-bg); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+      border: 1px solid var(--border); border-radius: 26px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      display: flex; padding: 7px 8px; z-index: 40;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+      font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; letter-spacing: -0.2px;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulseDot 2s ease-in-out infinite; }
+    .b-primary { background: var(--primary-soft); color: var(--primary); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-yellow { background: var(--yellow-soft); color: var(--yellow); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-ai { background: var(--ai-soft); color: var(--ai); }
+    .b-neutral { background: var(--subtle); color: var(--text-2); }
+
+    .dday-pill {
+      font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.3px;
+    }
+
+    .class-pill {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--card-shadow);
+      color: var(--text-1); padding: 7px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    }
+
+    /* Date Switcher & 3-Way Segmented Control */
+    .date-switcher {
+      display: flex; align-items: center; gap: 6px; margin-top: 13px;
+      background: var(--subtle); border: 1px solid var(--divider); border-radius: 14px; padding: 4px;
+    }
+    .date-switcher button {
+      flex: 1; padding: 8px 6px; border-radius: 10px; background: transparent;
+      color: var(--text-3); font-size: 13px; font-weight: 700;
+    }
+    .date-switcher button.active {
+      background: var(--surface); color: var(--text-1); box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .seg3 {
+      position: relative; display: flex; background: var(--subtle);
+      border: 1px solid var(--divider); border-radius: 14px; padding: 4px; margin-top: 13px;
+    }
+    .seg3-thumb {
+      position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(33.333% - 2.66px);
+      background: var(--surface); border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.28s var(--ease-spring); pointer-events: none;
+    }
+    .seg3[data-pos="1"] .seg3-thumb { transform: translateX(100%); }
+    .seg3[data-pos="2"] .seg3-thumb { transform: translateX(200%); }
+    .seg3 button {
+      position: relative; z-index: 1; flex: 1; padding: 9px 4px;
+      border-radius: 10px; background: transparent; color: var(--text-3); font-size: 13px; font-weight: 700;
+    }
+    .seg3 button.active { color: var(--text-1); }
+
+    /* Layout Helpers */
+    .row { display: flex; align-items: center; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gap-6 { gap: 6px; }
+    .gap-8 { gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+
+    /* Hero */
+    .hero-title { font-size: 22px; font-weight: 800; line-height: 1.35; letter-spacing: -0.55px; margin: 13px 0 6px; }
+    .hero-sub { font-size: 13.5px; color: var(--text-2); line-height: 1.5; margin: 0; }
+    .briefing-box {
+      margin-top: 13px; padding: 14px; border-radius: 14px;
+      background: var(--subtle); border: 1px solid var(--divider);
+      font-size: 13px; color: var(--text-2); line-height: 1.6;
+      animation: cardRise 0.35s var(--ease-spring) both;
+    }
+
+    /* Buttons & Inputs */
+    button {
+      font-family: inherit; border: none; cursor: pointer;
+      transition: opacity 0.15s, transform 0.16s var(--ease-spring), background 0.18s;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff;
+      font-size: 15px; font-weight: 700; padding: 14px 16px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary.ai-loading {
+      background: linear-gradient(90deg, #3182F6, #7C83FF, #3182F6);
+      background-size: 200% 100%; animation: aiFlow 1.6s ease infinite;
+    }
+    .btn-soft {
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 12px;
+    }
+    .btn-ai-mini {
+      background: var(--ai-soft); color: var(--ai);
+      font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-icon {
+      width: 35px; height: 35px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--divider); box-shadow: var(--card-shadow);
+      color: var(--text-1); font-size: 15px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .btn-icon-blue { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    input, textarea {
+      width: 100%; background: var(--subtle); color: var(--text-1);
+      border: 1px solid var(--divider); border-radius: 14px;
+      padding: 11px 14px; font-family: inherit; font-size: 14px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.16); }
+    textarea { resize: vertical; line-height: 1.62; }
+
+    .label { font-size: 12px; font-weight: 700; color: var(--text-3); margin: 14px 0 6px; display: block; }
+
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip {
+      padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--divider); color: var(--text-2);
+    }
+    .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    /* Lists */
+    .dish-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14.5px; padding: 4px 0; font-weight: 500; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+    .period-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+    .period-row:last-child { border-bottom: none; }
+    .period-row.now { background: var(--primary-soft); margin: 0 -10px; padding: 9px 10px; border-radius: 12px; border-bottom: none; }
+    .period-num {
+      width: 30px; height: 30px; border-radius: 10px; background: var(--subtle);
+      display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .divider-top { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--divider); font-size: 12px; color: var(--text-3); }
+
+    .todo-item { display: flex; align-items: flex-start; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--divider); transition: opacity 0.2s; }
+    .todo-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .todo-item.done { opacity: 0.45; }
+    .todo-check {
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      border: 2px solid var(--border); background: transparent; color: #fff;
+      display: grid; place-items: center; font-size: 13px; font-weight: 800;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s var(--ease-bounce);
+    }
+    .todo-item.done .todo-check { background: var(--primary); border-color: var(--primary); transform: scale(1.06); }
+    .todo-title { font-size: 14.5px; font-weight: 600; color: var(--text-1); line-height: 1.4; }
+    .todo-item.done .todo-title { text-decoration: line-through; color: var(--text-3); }
+
+    .meal-section { padding: 12px 14px; border-radius: 14px; background: var(--subtle); border: 1px solid var(--divider); margin-top: 10px; }
+
+    /* Nav button base styles (container defined above as floating pill) */
+    nav.tab-bar button {
+      flex: 1; background: transparent; color: var(--text-4);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 5px 0; border-radius: 12px; position: relative;
+    }
+    nav.tab-bar button.active { color: var(--text-1); }
+    nav.tab-bar .ico { font-size: 19px; line-height: 1; transition: transform 0.25s var(--ease-bounce); }
+    nav.tab-bar button.active .ico { transform: translateY(-2px) scale(1.12); color: var(--primary); }
+    .nav-badge-dot { position: absolute; top: 4px; right: calc(50% - 14px); width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 60;
+      animation: fadeIn 0.2s ease both;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 430px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg); border-top-left-radius: 26px; border-top-right-radius: 26px;
+      border-top: 1px solid var(--border); padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
+      animation: sheetUp 0.34s var(--ease-spring) both;
+    }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 14px; }
+    .confirm-box {
+      width: calc(100% - 32px); max-width: 390px; margin: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 22px; animation: popIn 0.3s var(--ease-spring) both;
+    }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text-1); line-height: 1.48; margin: 12px 0; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--primary); flex-shrink: 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); background: var(--toast-bg); color: #F2F4F6;
+      border: 1px solid rgba(255,255,255,0.1); padding: 11px 17px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 90; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      max-width: calc(100% - 36px); text-align: center; animation: toastIn 0.28s var(--ease-spring) both;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-logo">DW</div>
+    <div class="splash-sub">대원 투데이 Ultimate · 대원국제중학교</div>
+  </div>
+
+  <div class="app-shell">
+    <main id="tab-today"></main>
+    <main id="tab-schedule" class="hidden"></main>
+    <main id="tab-hub" class="hidden"></main>
+    <main id="tab-settings" class="hidden"></main>
+
+    <nav class="tab-bar">
+      <button class="active" data-tab="today"><span class="ico">⌂</span>홈</button>
+      <button data-tab="schedule"><span class="ico">◷</span>시간표</button>
+      <button data-tab="hub" id="nav-hub-btn"><span class="ico">⊞</span>게시판</button>
+      <button data-tab="settings"><span class="ico">◉</span>내 정보</button>
+    </nav>
+  </div>
+
+  <div id="modal-root" class="hidden"></div>
+  <div id="confirm-root" class="hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // Daewon International Middle School — All Grades (1, 2, 3) Ultimate Edition
+    // =========================================================================
+    const DAEWON = {
+      officeCode: 'B10',
+      schoolCode: '7134130',
+      schoolName: '대원국제중학교',
+      grades: [1, 2, 3],
+      address: '서울특별시 광진구 용마산로22길 26',
+      riroUrl: 'https://daewonms.riroschool.kr',
+      classes: ['Asia', 'Africa', 'America', 'Europe', 'Oceania'],
+    };
+
+    const GEMINI_MODELS = [
+      { id: 'gemini-3.8-flash', label: '3.8 Flash', desc: '빠르고 가벼움' },
+      { id: 'gemini-4-hydrogen', label: 'Hydrogen', desc: '균형 · 고품질' },
+      { id: 'gemini-4-neon', label: 'Neon', desc: '최고 추론 성능' },
+    ];
+
+    const KDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const PERIOD_TIMES = {
+      1: ['08:50', '09:35'], 2: ['09:45', '10:30'], 3: ['10:40', '11:25'], 4: ['11:35', '12:20'],
+      5: ['13:20', '14:05'], 6: ['14:15', '15:00'], 7: ['15:10', '15:55'], 8: ['16:05', '16:50'],
+    };
+    const ALLERGY_MAP = {
+      '1':'난류','2':'우유','3':'메밀','4':'땅콩','5':'대두','6':'밀','7':'고등어','8':'게','9':'새우',
+      '10':'돼지고기','11':'복숭아','12':'토마토','13':'아황산류','14':'호두','15':'닭고기','16':'쇠고기','17':'오징어','18':'조개류'
+    };
+
+    const ymd = (d = new Date()) => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    const iso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const addDays = (d, n) => { const c = new Date(d); c.setDate(c.getDate() + n); return c; };
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function getNextSchoolDate(base = new Date()) {
+      let d = addDays(base, 1);
+      while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, 1);
+      return d;
+    }
+
+    function getUpcomingSchoolDates(count = 10, base = new Date()) {
+      const dates = [];
+      let d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+      while (dates.length < count) {
+        if (d.getDay() >= 1 && d.getDay() <= 5) dates.push(new Date(d));
+        d = addDays(d, 1);
+      }
+      return dates;
+    }
+
+    function getWeekMonFri(base = new Date()) {
+      const day = base.getDay();
+      const diff = day === 0 ? 1 : day === 6 ? 2 : 1 - day;
+      const mon = addDays(base, diff);
+      return [0, 1, 2, 3, 4].map(o => addDays(mon, o));
+    }
+
+    function getDDay(dateStr) {
+      const clean = (dateStr || '').replace(/-/g, '');
+      if (clean.length !== 8) return { label: '기한 미정', diff: 99, isPast: false };
+      const now = new Date();
+      const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const t1 = new Date(+clean.slice(0,4), +clean.slice(4,6)-1, +clean.slice(6,8));
+      const diff = Math.round((t1 - t0) / 86400000);
+      if (diff === 0) return { label: 'D-DAY', diff: 0, isPast: false };
+      if (diff < 0) return { label: `D+${Math.abs(diff)}`, diff, isPast: true };
+      return { label: `D-${diff}`, diff, isPast: false };
+    }
+
+    // Traffic Light Priority Engine: RED / YELLOW / GREEN
+    function getAssignmentPriority(assign) {
+      if (assign.status === 'confirmed') {
+        return { level: 'green', label: '확인 완료', dot: 'green', badge: 'b-green', rank: 3 };
+      }
+      if (assign.priority && assign.priority !== 'auto') {
+        const map = {
+          red:    { level: 'red',    label: '긴급 (RED)',    dot: 'red',    badge: 'b-red',    rank: 0 },
+          yellow: { level: 'yellow', label: '주의 (YELLOW)', dot: 'yellow', badge: 'b-yellow', rank: 1 },
+          green:  { level: 'green',  label: '여유 (GREEN)',  dot: 'green',  badge: 'b-green',  rank: 2 },
+        };
+        if (map[assign.priority]) return map[assign.priority];
+      }
+      const d = getDDay(assign.dueDate);
+      if (d.diff <= 2) return { level: 'red', label: '긴급 (RED)', dot: 'red', badge: 'b-red', rank: 0 };
+      if (d.diff <= 6) return { level: 'yellow', label: '주의 (YELLOW)', dot: 'yellow', badge: 'b-yellow', rank: 1 };
+      return { level: 'green', label: '여유 (GREEN)', dot: 'green', badge: 'b-green', rank: 2 };
+    }
+
+    // Outdated Filter (excludes old 1st-semester posts & posts older than maxAgeDays)
+    function isFreshItem(dateStr, maxAgeDays, title = '') {
+      const m = new Date().getMonth() + 1;
+      if ((m >= 9 || m <= 2) && title.includes('1학기') && !title.includes('2학기')) return false;
+      const clean = (dateStr || '').replace(/-/g, '');
+      if (clean.length !== 8) return true;
+      const now = new Date();
+      const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const t1 = new Date(+clean.slice(0,4), +clean.slice(4,6)-1, +clean.slice(6,8));
+      const age = Math.round((t0 - t1) / 86400000);
+      return age <= maxAgeDays;
+    }
+
+    function fmtYmd(s) {
+      if (!s || s.length !== 8) return s;
+      const dt = new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8));
+      return `${dt.getMonth()+1}월 ${dt.getDate()}일 (${KDAYS[dt.getDay()]})`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2900);
+    }
+
+    // =========================================================================
+    // Persistent User State (100% Real Daewon MS Grade 2)
+    // =========================================================================
+    const isHttpHosted = location.protocol === 'http:' || location.protocol === 'https:';
+    const defaultSettings = {
+      grade: 2,
+      className: 'Asia',
+      theme: 'dark', // 'dark' | 'light' | 'system'
+      maxAgeDays: 30,
+      myAllergies: [],
+      neisApiKey: '',
+      geminiApiKey: '',
+      geminiModel: 'gemini-3.8-flash',
+      riroSchoolUrl: DAEWON.riroUrl,
+      riroBridgeUrl: isHttpHosted ? location.origin : '',
+      riroUserType: '1',
+      riroStudentId: '',
+      riroPassword: '',
+      riroConnected: false,
+      appPin: '',
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      lastSyncedAt: '',
+    };
+
+    const storedSettings = { ...defaultSettings, ...(JSON.parse(localStorage.getItem('dw_settings_v2') || 'null') || {}) };
+    if (!DAEWON.grades.includes(Number(storedSettings.grade))) storedSettings.grade = 2;
+    storedSettings.grade = Number(storedSettings.grade);
+    if (!DAEWON.classes.includes(storedSettings.className)) storedSettings.className = 'Asia';
+    if (!GEMINI_MODELS.some(m => m.id === storedSettings.geminiModel)) storedSettings.geminiModel = 'gemini-3.8-flash';
+    if (isHttpHosted) {
+      const savedBridge = (storedSettings.riroBridgeUrl || '').trim();
+      const staleLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(savedBridge) && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+      if (!savedBridge || staleLocal) storedSettings.riroBridgeUrl = location.origin;
+    }
+
+    const state = {
+      tab: 'today',
+      settings: storedSettings,
+      notices: JSON.parse(localStorage.getItem('dw_notices_v2') || 'null') || [],
+      assignments: JSON.parse(localStorage.getItem('dw_assignments_v2') || 'null') || [],
+      todos: JSON.parse(localStorage.getItem('dw_todos_v2') || 'null') || [],
+      discoveredBoards: JSON.parse(localStorage.getItem('dw_riro_boards_v2') || 'null') || [],
+      allMealsByDate: JSON.parse(localStorage.getItem('dw_meals_cache_v2') || 'null') || {},
+      viewMode: 'today',
+      loading: true,
+      syncingAll: false,
+      timetable: [],
+      weekly: {},
+      schedule: [],
+      mealIdx: 0,
+      schedSeg: 'timetable',
+      hubSeg: 'assignments',
+      prioFilter: 'all', // 'all' | 'red' | 'yellow' | 'green'
+      hubSearch: '',
+      mealSearch: '',
+      selectedDay: ['월','화','수','목','금'][Math.max(0, Math.min(4, new Date().getDay() - 1))],
+      briefing: '',
+    };
+
+    const saveState = () => {
+      localStorage.setItem('dw_settings_v2', JSON.stringify(state.settings));
+      localStorage.setItem('dw_notices_v2', JSON.stringify(state.notices));
+      localStorage.setItem('dw_assignments_v2', JSON.stringify(state.assignments));
+      localStorage.setItem('dw_todos_v2', JSON.stringify(state.todos));
+      localStorage.setItem('dw_riro_boards_v2', JSON.stringify(state.discoveredBoards));
+      localStorage.setItem('dw_meals_cache_v2', JSON.stringify(state.allMealsByDate));
+    };
+
+    // Theme Engine (Dark / Light / System)
+    function applyTheme() {
+      const pref = state.settings.theme || 'dark';
+      const resolved = pref === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+        : pref;
+      document.documentElement.setAttribute('data-theme', resolved);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', resolved === 'light' ? '#F2F4F6' : '#101012');
+      return resolved;
+    }
+
+    function toggleThemeQuick() {
+      const current = applyTheme();
+      state.settings.theme = current === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      render();
+      showToast(state.settings.theme === 'light' ? '라이트 모드로 전환했어요' : '다크 모드로 전환했어요');
+    }
+
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (state.settings.theme === 'system') applyTheme();
+    });
+
+    // Filtered Selectors (All Grades 1-3 + Freshness Filter)
+    function getVisibleNotices() {
+      const q = state.hubSearch.trim().toLowerCase();
+      return state.notices.filter(n => {
+        if (!isFreshItem(n.date, state.settings.maxAgeDays || 30, n.title)) return false;
+        if (q && !`${n.title} ${n.board || ''} ${n.summary || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function getVisibleAssignments() {
+      const q = state.hubSearch.trim().toLowerCase();
+      return state.assignments
+        .filter(a => {
+          const d = getDDay(a.dueDate);
+          if (String(a.id || '').startsWith('riro-') && d.diff < -3) return false;
+          if (q && !`${a.title} ${a.subject || ''} ${a.description || ''}`.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const pa = getAssignmentPriority(a), pb = getAssignmentPriority(b);
+          if (pa.rank !== pb.rank) return pa.rank - pb.rank;
+          return getDDay(a.dueDate).diff - getDDay(b.dueDate).diff;
+        });
+    }
+
+    function getVisibleTodos() {
+      const q = state.hubSearch.trim().toLowerCase();
+      return state.todos.filter(t => {
+        if (q && !`${t.title} ${t.source || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // Supabase Auth + Cloud Sync Client
+    // =========================================================================
+    let supaClient = null;
+    let supaUser = null;
+
+    function getSupabase() {
+      const url = (state.settings.supabaseUrl || '').trim();
+      const key = (state.settings.supabaseAnonKey || '').trim();
+      if (!url || !key || !window.supabase?.createClient) return null;
+      if (!supaClient || supaClient._dwUrl !== url || supaClient._dwKey !== key) {
+        supaClient = window.supabase.createClient(url, key);
+        supaClient._dwUrl = url;
+        supaClient._dwKey = key;
+      }
+      return supaClient;
+    }
+
+    async function initSupabaseSession() {
+      const sb = getSupabase();
+      if (!sb) return;
+      try {
+        const { data } = await sb.auth.getUser();
+        supaUser = data?.user || null;
+        render();
+      } catch {}
+    }
+
+    async function cloudSaveData() {
+      const sb = getSupabase();
+      if (!sb || !supaUser) { showToast('먼저 Supabase 로그인을 해 주세요.'); return; }
+      const { error } = await sb.from('user_app_data').upsert({
+        user_id: supaUser.id,
+        grade: state.settings.grade,
+        class_name: state.settings.className,
+        theme: state.settings.theme,
+        settings: {
+          maxAgeDays: state.settings.maxAgeDays,
+          myAllergies: state.settings.myAllergies,
+          geminiModel: state.settings.geminiModel,
+        },
+        assignments: state.assignments,
+        todos: state.todos,
+        notices: state.notices.slice(0, 50),
+        updated_at: new Date().toISOString(),
+      });
+      if (error) showToast(`클라우드 저장 실패: ${error.message}`);
+      else showToast('Supabase 클라우드에 안전하게 저장했어요!');
+    }
+
+    async function cloudLoadData() {
+      const sb = getSupabase();
+      if (!sb || !supaUser) { showToast('먼저 Supabase 로그인을 해 주세요.'); return; }
+      const { data, error } = await sb.from('user_app_data').select('*').eq('user_id', supaUser.id).maybeSingle();
+      if (error) { showToast(`불러오기 실패: ${error.message}`); return; }
+      if (!data) { showToast('아직 클라우드에 저장된 데이터가 없어요.'); return; }
+      state.settings.grade = data.grade || state.settings.grade;
+      state.settings.className = data.class_name || state.settings.className;
+      state.settings.theme = data.theme || state.settings.theme;
+      if (data.settings) Object.assign(state.settings, data.settings);
+      if (Array.isArray(data.assignments)) state.assignments = data.assignments;
+      if (Array.isArray(data.todos)) state.todos = data.todos;
+      if (Array.isArray(data.notices)) state.notices = data.notices;
+      saveState();
+      refreshDaewonNeis();
+      showToast('Supabase 클라우드에서 내 데이터를 불러왔어요!');
+    }
+
+    // =========================================================================
+    // Real NEIS Open API Client (Daewon Int'l MS Grade 2)
+    // =========================================================================
+    async function neisFetch(endpoint, params) {
+      const qs = new URLSearchParams({ Type: 'json', pIndex: '1', pSize: '100', ...params });
+      if (state.settings.neisApiKey?.trim()) qs.set('KEY', state.settings.neisApiKey.trim());
+      const res = await fetch(`https://open.neis.go.kr/hub/${endpoint}?${qs}`);
+      if (!res.ok) return [];
+      const json = await res.json();
+      const blk = json?.[endpoint];
+      return Array.isArray(blk) && blk.length >= 2 ? (blk[1].row || []) : [];
+    }
+
+    function parseMealRow(r) {
+      const allergySet = new Set();
+      const dishes = (r.DDISH_NM || '')
+        .split(/<br\s*\/?>/i)
+        .map(line => {
+          const codes = [];
+          const m = line.match(/\(([0-9.]+)\)/);
+          if (m?.[1]) m[1].split('.').forEach(c => { if (ALLERGY_MAP[c]) { allergySet.add(ALLERGY_MAP[c]); codes.push(ALLERGY_MAP[c]); } });
+          return { name: line.replace(/\([0-9.\s]+\)/g, '').replace(/\*/g, '').trim(), allergies: codes };
+        })
+        .filter(d => d.name);
+      return {
+        date: r.MLSV_YMD, mealType: r.MMEAL_SC_NM || '중식',
+        dishes, calories: r.CAL_INFO || '', allergies: Array.from(allergySet),
+      };
+    }
+
+    function parseTimetableRows(rows) {
+      const map = new Map();
+      rows.forEach(r => {
+        const p = Number(r.PERIO);
+        if (!Number.isNaN(p) && r.ITRT_CNTNT) {
+          const rng = PERIOD_TIMES[p];
+          map.set(p, {
+            period: p, subject: r.ITRT_CNTNT.replace(/^[-*]\s*/, '').trim(),
+            start: rng?.[0] || '', end: rng?.[1] || '',
+            timeRange: rng ? `${rng[0]} - ${rng[1]}` : `${p}교시`,
+          });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.period - b.period);
+    }
+
+    function isCurrentPeriod(p, targetDate) {
+      const now = new Date();
+      if (ymd(now) !== ymd(targetDate) || !p.start || !p.end) return false;
+      const hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      return hm >= p.start && hm <= p.end;
+    }
+
+    function getActiveDate() {
+      const today = new Date();
+      return state.viewMode === 'nextSchool' ? getNextSchoolDate(today) : today;
+    }
+
+    async function syncAllNeisMeals(baseParams) {
+      const mealsMap = {};
+      if (state.settings.neisApiKey?.trim()) {
+        const rows = await neisFetch('mealServiceDietInfo', {
+          ...baseParams, MLSV_FROM_YMD: ymd(new Date()), MLSV_TO_YMD: ymd(addDays(new Date(), 30)),
+        }).catch(() => []);
+        rows.forEach(r => {
+          const parsed = parseMealRow(r);
+          if (!mealsMap[parsed.date]) mealsMap[parsed.date] = [];
+          mealsMap[parsed.date].push(parsed);
+        });
+      } else {
+        const schoolDates = getUpcomingSchoolDates(10, new Date());
+        const perDay = await Promise.all(
+          schoolDates.map(async dt => {
+            const dKey = ymd(dt);
+            const rows = await neisFetch('mealServiceDietInfo', { ...baseParams, MLSV_YMD: dKey }).catch(() => []);
+            return [dKey, rows.map(parseMealRow)];
+          })
+        );
+        perDay.forEach(([k, list]) => { if (list.length) mealsMap[k] = list; });
+      }
+      state.allMealsByDate = mealsMap;
+    }
+
+    async function refreshDaewonNeis() {
+      state.loading = true;
+      render();
+      const targetDate = getActiveDate();
+      const today = new Date();
+      const baseParams = { ATPT_OFCDC_SC_CODE: DAEWON.officeCode, SD_SCHUL_CODE: DAEWON.schoolCode };
+
+      try {
+        const weekDates = getWeekMonFri(today);
+        const dayLabels = ['월', '화', '수', '목', '금'];
+
+        const [schedRows, ttRows, _, weekEntries] = await Promise.all([
+          neisFetch('SchoolSchedule', { ...baseParams, AA_FROM_YMD: ymd(today), AA_TO_YMD: ymd(addDays(today, 90)) }).catch(() => []),
+          neisFetch('misTimetable', { ...baseParams, ALL_TI_YMD: ymd(targetDate), GRADE: String(state.settings.grade), CLASS_NM: state.settings.className }).catch(() => []),
+          syncAllNeisMeals(baseParams),
+          Promise.all(
+            weekDates.map(async (dt, idx) => {
+              const rows = await neisFetch('misTimetable', {
+                ...baseParams, ALL_TI_YMD: ymd(dt), GRADE: String(state.settings.grade), CLASS_NM: state.settings.className,
+              }).catch(() => []);
+              return [dayLabels[idx], parseTimetableRows(rows)];
+            })
+          ),
+        ]);
+
+        const seenEv = new Set();
+        state.schedule = schedRows
+          .filter(r => r.EVENT_NM && r.EVENT_NM !== '토요휴업일')
+          .map(r => ({
+            date: r.AA_YMD, title: r.EVENT_NM,
+            dayType: (r.SBTR_DD_SC_NM || '').includes('공휴일') ? '공휴일' : (r.SBTR_DD_SC_NM || '').includes('휴업') ? '휴업일' : '수업일',
+          }))
+          .filter(ev => { const k = `${ev.date}-${ev.title}`; if (seenEv.has(k)) return false; seenEv.add(k); return true; })
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        state.timetable = parseTimetableRows(ttRows);
+        state.weekly = Object.fromEntries(weekEntries);
+        state.mealIdx = 0;
+        state.settings.lastSyncedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+      } catch {
+        showToast('NEIS 실시간 데이터를 불러오지 못했어요.');
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    async function syncRiroschoolAll(silent = false) {
+      const s = state.settings;
+      if (!s.riroStudentId || !s.riroPassword) {
+        if (!silent) { showToast('설정 탭에서 대원국제중 리로스쿨 아이디·비밀번호를 먼저 입력해 주세요.'); switchTab('settings'); }
+        return false;
+      }
+      if (!s.riroBridgeUrl) {
+        if (!silent) showToast('서버 브릿지 주소가 비어 있어요.');
+        return false;
+      }
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (s.appPin?.trim()) headers['X-App-Pin'] = s.appPin.trim();
+        const res = await fetch(`${s.riroBridgeUrl.replace(/\/+$/, '')}/api/riro/sync`, {
+          method: 'POST', headers,
+          body: JSON.stringify({
+            riroUrl: DAEWON.riroUrl, id: s.riroStudentId, pw: s.riroPassword,
+            userType: s.riroUserType || '1', maxAgeDays: s.maxAgeDays || 30,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '리로스쿨 동기화 실패');
+
+        const prevReadMap = new Map(state.notices.map(n => [n.title, Boolean(n.read)]));
+        const manualNotices = state.notices.filter(n => !String(n.id || '').startsWith('riro-') && !String(n.id || '').startsWith('n-riro-'));
+        const freshNotices = (data.notices || []).map(n => ({ ...n, read: prevReadMap.get(n.title) ?? false }));
+        state.notices = [...freshNotices, ...manualNotices];
+
+        const prevAssignByTitle = new Map(state.assignments.map(a => [a.title, a]));
+        const manualAssigns = state.assignments.filter(a => !String(a.id || '').startsWith('riro-'));
+        const freshAssigns = (data.assignments || []).map(a => {
+          const old = prevAssignByTitle.get(a.title);
+          return old
+            ? { ...a, status: old.status, priority: old.priority || 'auto', aiDraft: old.aiDraft, finalContent: old.finalContent }
+            : { ...a, status: 'pending', priority: 'auto', aiDraft: '', finalContent: '' };
+        });
+        state.assignments = [...freshAssigns, ...manualAssigns];
+
+        const prevTodoDone = new Map(state.todos.map(t => [t.title, Boolean(t.done)]));
+        const manualTodos = state.todos.filter(t => !String(t.id || '').startsWith('riro-') && !String(t.id || '').startsWith('todo-a-riro-'));
+        const freshTodos = [
+          ...(data.todos || []),
+          ...freshAssigns.map(a => ({ id: `todo-a-${a.id}`, title: `[과제] ${a.title}`, source: a.subject, dueDate: a.dueDate, url: a.url, done: false })),
+        ].map(t => ({ ...t, done: prevTodoDone.get(t.title) ?? false }));
+        state.todos = [...freshTodos, ...manualTodos];
+
+        state.discoveredBoards = data.discoveredBoards || [];
+        state.settings.riroConnected = true;
+        saveState();
+        render();
+        if (!silent) {
+          const exO = data.excludedOutdatedCount || 0;
+          showToast(`동기화 완료! 공지 ${freshNotices.length} · 과제 ${freshAssigns.length} (Outdated ${exO}건 제외)`);
+        }
+        return true;
+      } catch (e) {
+        if (!silent) showToast(e.message || '리로스쿨 동기화 실패');
+        return false;
+      }
+    }
+
+    async function syncEverything() {
+      state.syncingAll = true;
+      render();
+      await refreshDaewonNeis();
+      if (state.settings.riroStudentId && state.settings.riroPassword && state.settings.riroBridgeUrl) {
+        await syncRiroschoolAll(false);
+      } else {
+        showToast(`대원국제중 2학년 급식(${Object.keys(state.allMealsByDate).length}일치)·시간표·학사일정 동기화 완료!`);
+      }
+      state.syncingAll = false;
+      render();
+    }
+
+    function getDayClassStatus(dt) {
+      const off = state.schedule.find(ev => ev.date === ymd(dt) && (ev.dayType !== '수업일' || ev.title.includes('방학')));
+      if (off) return { hasClass: false, badge: off.dayType, headline: state.viewMode==='today'?'오늘은 수업이 없어요':'이 날은 수업이 없어요', subline: `${off.title} (${off.dayType}) 일정이 있어요` };
+      if (dt.getDay() === 0 || dt.getDay() === 6) {
+        return { hasClass: false, badge: '주말', headline: '오늘은 수업이 없어요', subline: `${dt.getDay()===0?'일요일':'토요일'}이에요. '다음 등교일'을 눌러 미리 확인해 보세요` };
+      }
+      if (state.timetable.length) {
+        const last = state.timetable[state.timetable.length - 1];
+        const prefix = state.viewMode === 'today' ? '오늘' : `${dt.getMonth()+1}/${dt.getDate()}(${KDAYS[dt.getDay()]})`;
+        return { hasClass: true, badge: '수업일', headline: `${prefix} ${last.period}교시까지 수업이 있어요`, subline: `1교시 ${state.timetable[0].subject} · ${state.settings.grade}학년 ${state.settings.className}` };
+      }
+      return { hasClass: true, badge: '등교일', headline: state.viewMode==='today'?'오늘은 등교일이에요':'다음 등교일이에요', subline: 'NEIS 등록 시간표를 불러왔어요' };
+    }
+
+    async function callGemini(prompt, systemInstruction) {
+      const key = (state.settings.geminiApiKey || '').trim();
+      if (!key) throw new Error('설정 탭에서 Gemini API 키를 먼저 입력해 주세요.');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.settings.geminiModel}:generateContent`;
+      const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 2048 } };
+      if (systemInstruction) body.systemInstruction = { parts: [{ text: systemInstruction }] };
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error?.message || `Gemini 오류 (${res.status})`);
+      return (json?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    }
+
+    function updateNavBadge() {
+      const urgentRed = getVisibleAssignments().filter(a => a.status !== 'confirmed' && getAssignmentPriority(a).level === 'red').length;
+      const openCount = getVisibleNotices().filter(n => !n.read).length + urgentRed + getVisibleTodos().filter(t => !t.done).length;
+      const btn = document.getElementById('nav-hub-btn');
+      const dot = btn.querySelector('.nav-badge-dot');
+      if (openCount > 0 && !dot) { const d = document.createElement('span'); d.className = 'nav-badge-dot'; btn.appendChild(d); }
+      else if (openCount === 0 && dot) dot.remove();
+    }
+
+    // =========================================================================
+    // TAB 1: TODAY (Clean Toss Folder/Icon Grid Layout)
+    // =========================================================================
+    function renderToday() {
+      const resolvedTheme = applyTheme();
+      const targetDate = getActiveDate();
+      const nextSchool = getNextSchoolDate(new Date());
+      const status = getDayClassStatus(targetDate);
+      const dayMeals = state.allMealsByDate[ymd(targetDate)] || [];
+      const activeMeal = dayMeals[state.mealIdx] || dayMeals[0];
+
+      const visNotices = getVisibleNotices();
+      const visAssigns = getVisibleAssignments();
+      const visTodos = getVisibleTodos();
+      const activeAssigns = visAssigns.filter(a => a.status !== 'confirmed');
+      const redCnt = activeAssigns.filter(a => getAssignmentPriority(a).level === 'red').length;
+      const yellowCnt = activeAssigns.filter(a => getAssignmentPriority(a).level === 'yellow').length;
+      const openTodos = visTodos.filter(t => !t.done);
+
+      const assignBadgeHtml = redCnt > 0
+        ? `<span class="folder-corner b-red">🔴 ${redCnt}</span>`
+        : yellowCnt > 0
+        ? `<span class="folder-corner b-yellow">🟡 ${yellowCnt}</span>`
+        : activeAssigns.length > 0
+        ? `<span class="folder-corner b-green">${activeAssigns.length}</span>`
+        : '';
+
+      document.getElementById('tab-today').innerHTML = `
+        <div class="stagger">
+          <div class="between" style="padding-top:4px">
+            <div>
+              <h1 style="font-size:27px;letter-spacing:-0.8px">투데이</h1>
+              <div class="row gap-8" style="margin-top:4px">
+                <span class="sub" style="margin-top:0">${targetDate.getMonth()+1}월 ${targetDate.getDate()}일 (${KDAYS[targetDate.getDay()]})</span>
+                <button class="class-pill" id="btn-pick-class" style="padding:3px 9px;font-size:11.5px">${state.settings.grade}-${esc(state.settings.className)} ▾</button>
+              </div>
+            </div>
+            <div class="row gap-6">
+              <button class="btn-icon" id="btn-search-jump" title="통합 검색">🔍</button>
+              <button class="btn-icon" id="btn-theme" title="라이트/다크 모드">${resolvedTheme === 'light' ? '🌙' : '☀️'}</button>
+              <button class="btn-icon" id="btn-sync-all" title="전체 동기화"><span class="${state.syncingAll ? 'spinning' : ''}">↻</span></button>
+            </div>
+          </div>
+
+          <!-- Clean Hero Status Card -->
+          <div class="card card-clickable" id="hero-card" style="padding:20px">
+            <div class="between">
+              <span style="font-size:13px;font-weight:700;color:${status.hasClass ? 'var(--primary)' : 'var(--text-3)'}">
+                ${status.hasClass ? status.badge : '수업 없음'}
+              </span>
+              <div class="row gap-6">
+                <button class="btn-ai-mini" id="btn-briefing">✦ AI 브리핑</button>
+                <span style="color:var(--text-4);font-size:16px">›</span>
+              </div>
+            </div>
+            ${state.loading ? `<div class="skel lg" style="margin-top:12px"></div>` : `
+              <div class="hero-title" style="margin:10px 0 12px">${esc(status.headline)}</div>
+            `}
+            <div class="divider-top between" style="margin-top:4px;padding-top:11px">
+              <span style="font-size:12.5px;color:var(--text-3)">${esc(status.subline)}</span>
+              <button class="btn-soft" id="toggle-next-day" style="padding:4px 10px;font-size:11.5px;white-space:nowrap">
+                ${state.viewMode==='today' ? `다음 등교일 (${nextSchool.getMonth()+1}/${nextSchool.getDate()})` : '오늘로'}
+              </button>
+            </div>
+            ${state.briefing ? `<div class="briefing-box">${esc(state.briefing)}</div>` : ''}
+          </div>
+
+          <!-- 3x2 Folder / Icon Grid -->
+          <div class="folder-grid">
+            <button class="folder-tile" id="f-riro">
+              ${state.settings.riroConnected ? '<span class="folder-corner b-green">ON</span>' : ''}
+              <div class="folder-ico">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <circle cx="15" cy="15" r="7" stroke="#3182F6" stroke-width="3.6"/>
+                  <circle cx="15" cy="15" r="2.2" fill="#93C5FD"/>
+                  <circle cx="24" cy="23" r="5" stroke="#60A5FA" stroke-width="3.2"/>
+                </svg>
+              </div>
+              <span class="folder-label">리로스쿨</span>
+            </button>
+
+            <button class="folder-tile" id="f-meal">
+              <div class="folder-ico">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M7 18C7 24.0751 11.9249 29 18 29C24.0751 29 29 24.0751 29 18H7Z" fill="#FF9F0A"/>
+                  <rect x="6" y="15" width="24" height="3.5" rx="1.75" fill="#FFD166"/>
+                  <path d="M13 9C13 7.5 14 7 14 5.5M18 9C18 7.5 19 7 19 5.5M23 9C23 7.5 24 7 24 5.5" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="folder-label">오늘의 급식</span>
+            </button>
+
+            <button class="folder-tile" id="f-cal">
+              <div class="folder-ico">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <rect x="6" y="8" width="24" height="22" rx="5" fill="#E5E7EB"/>
+                  <path d="M6 13C6 10.2386 8.23858 8 11 8H25C27.7614 8 30 10.2386 30 13V15H6V13Z" fill="#3182F6"/>
+                  <rect x="11" y="19" width="14" height="6" rx="2" fill="#20C997"/>
+                </svg>
+              </div>
+              <span class="folder-label">학사 일정</span>
+            </button>
+
+            <button class="folder-tile" id="f-assign">
+              ${assignBadgeHtml}
+              <div class="folder-ico">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <rect x="8" y="6" width="17" height="24" rx="4" fill="#8B92FF"/>
+                  <path d="M13 13H20M13 18H18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M26 17L27.5 20.5L31 22L27.5 23.5L26 27L24.5 23.5L21 22L24.5 20.5L26 17Z" fill="#FFD166"/>
+                </svg>
+              </div>
+              <span class="folder-label">과제 AI</span>
+            </button>
+
+            <button class="folder-tile" id="f-todo">
+              ${openTodos.length ? `<span class="folder-corner b-primary">${openTodos.length}</span>` : ''}
+              <div class="folder-ico">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <rect x="7" y="7" width="22" height="22" rx="6" fill="#20C997"/>
+                  <path d="M13 18.5L16.5 22L23.5 14.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="folder-label">오늘 할 일</span>
+            </button>
+
+            <button class="folder-tile" id="f-timetable">
+              <div class="folder-ico">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="12" fill="#374151"/>
+                  <circle cx="18" cy="18" r="9.5" fill="#1F2937"/>
+                  <path d="M18 12V18.5L22.5 21" stroke="#60A5FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="folder-label">시간표</span>
+            </button>
+          </div>
+
+          <!-- Clean Notices Card -->
+          <div class="card" style="padding:18px 20px">
+            <div class="between" style="margin-bottom:10px">
+              <h2>공지사항</h2>
+              <button class="btn-soft" id="go-all-notices" style="background:transparent;color:var(--text-3);padding:2px 4px;font-size:13px">전체 보기</button>
+            </div>
+            ${visNotices.length ? visNotices.slice(0, 3).map(n => `
+              <div class="period-row card-clickable" data-home-notice="${n.id}" style="padding:9px 0">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                    ${!n.read ? '<span style="color:var(--red);margin-right:4px">●</span>' : ''}${esc(n.title)}
+                  </div>
+                  <div class="sub" style="font-size:12px;margin-top:2px">${esc(n.board || '공지')} · ${esc(n.date || '')}</div>
+                </div>
+                <span style="color:var(--text-4)">›</span>
+              </div>
+            `).join('') : '<div class="sub" style="padding:4px 0">새 공지가 없어요</div>'}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-pick-class').onclick = openClassPickerModal;
+      document.getElementById('btn-theme').onclick = toggleThemeQuick;
+      document.getElementById('btn-sync-all').onclick = syncEverything;
+      document.getElementById('btn-search-jump').onclick = () => { state.hubSeg = 'notices'; switchTab('hub'); setTimeout(() => document.getElementById('hub-search-input')?.focus(), 120); };
+
+      document.getElementById('toggle-next-day').onclick = (e) => {
+        e.stopPropagation();
+        state.viewMode = state.viewMode === 'today' ? 'nextSchool' : 'today';
+        state.briefing = '';
+        refreshDaewonNeis();
+      };
+
+      document.getElementById('hero-card').onclick = (e) => {
+        if (e.target.closest('#btn-briefing') || e.target.closest('#toggle-next-day')) return;
+        state.schedSeg = 'timetable';
+        switchTab('schedule');
+      };
+
+      document.getElementById('f-riro').onclick = () => { state.hubSeg = 'notices'; switchTab('hub'); };
+      document.getElementById('f-meal').onclick = () => openTodayMealSheet(targetDate, dayMeals);
+      document.getElementById('f-cal').onclick = () => { state.schedSeg = 'calendar'; switchTab('schedule'); };
+      document.getElementById('f-assign').onclick = () => { state.hubSeg = 'assignments'; state.prioFilter = 'all'; switchTab('hub'); };
+      document.getElementById('f-todo').onclick = () => { state.hubSeg = 'todos'; switchTab('hub'); };
+      document.getElementById('f-timetable').onclick = () => { state.schedSeg = 'timetable'; switchTab('schedule'); };
+
+      document.getElementById('go-all-notices').onclick = () => { state.hubSeg = 'notices'; switchTab('hub'); };
+      document.querySelectorAll('[data-home-notice]').forEach(el => el.onclick = () => openNoticeModal(el.dataset.homeNotice));
+
+      document.getElementById('btn-briefing').onclick = async (e) => {
+        e.stopPropagation();
+        const btn = document.getElementById('btn-briefing');
+        btn.textContent = '작성 중...'; btn.disabled = true;
+        try {
+          const mealNames = activeMeal ? activeMeal.dishes.map(d => typeof d==='string'?d:d.name).slice(0,4).join(', ') : '없음';
+          state.briefing = await callGemini(
+            `대원국제중학교 ${state.settings.grade}학년 ${state.settings.className}반 학생에게 토스 앱처럼 담백한 ~해요체로 2문장 브리핑을 써줘.\n수업: ${status.headline}\n급식: ${mealNames}\n긴급(RED) 과제: ${redCnt}개, 주의(YELLOW): ${yellowCnt}개\n최근 공지: ${visNotices.slice(0,3).map(n=>n.title).join(', ') || '없음'}`
+          );
+        } catch (err) { state.briefing = err.message; }
+        renderToday();
+      };
+    }
+
+    function openTodayMealSheet(targetDate, dayMeals) {
+      const myAllergies = new Set(state.settings.myAllergies || []);
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      const paint = () => {
+        const meal = dayMeals[state.mealIdx] || dayMeals[0];
+        root.innerHTML = `
+          <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="between" style="margin-bottom:12px">
+              <h2>${targetDate.getMonth()+1}월 ${targetDate.getDate()}일 (${KDAYS[targetDate.getDay()]}) 급식</h2>
+              <button class="btn-icon" id="ms-close">✕</button>
+            </div>
+            ${dayMeals.length > 1 ? `
+              <div class="row gap-8" style="margin-bottom:12px">
+                ${dayMeals.map((m, i) => `<button class="chip ${i===state.mealIdx?'active':''}" data-sm="${i}">${esc(m.mealType)}</button>`).join('')}
+              </div>
+            ` : ''}
+            <div class="card" style="margin-top:0">
+              ${meal ? `
+                ${meal.dishes.map(d => {
+                  const name = typeof d === 'string' ? d : d.name;
+                  const hits = (typeof d === 'object' ? (d.allergies || []) : []).filter(al => myAllergies.has(al));
+                  return `<div class="dish-item">
+                    <span class="row gap-8"><span class="dot" style="${hits.length?'background:var(--red)':''}"></span><span>${esc(name)}</span></span>
+                    ${hits.length ? `<span class="badge b-red" style="font-size:10.5px;padding:2px 7px">⚠ ${esc(hits.join(','))}</span>` : ''}
+                  </div>`;
+                }).join('')}
+                <div class="divider-top between">
+                  <span style="font-weight:700;color:var(--text-2)">${esc(meal.calories || '열량 정보 없음')}</span>
+                  <span>대원국제중학교 NEIS</span>
+                </div>
+              ` : `<div class="sub">해당 날짜에 등록된 급식이 없어요. 아래 버튼으로 전체 급식을 확인해 보세요!</div>`}
+            </div>
+            <button class="btn-primary" id="ms-all" style="margin-top:14px">2주치 전체 급식 보기 (${Object.keys(state.allMealsByDate).length}일치)</button>
+          </div>
+        `;
+        document.getElementById('ms-close').onclick = () => root.classList.add('hidden');
+        root.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { state.mealIdx = +b.dataset.sm; paint(); });
+        document.getElementById('ms-all').onclick = () => { root.classList.add('hidden'); state.schedSeg = 'meals'; switchTab('schedule'); };
+      };
+      paint();
+    }
+
+    function toggleTodo(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done; saveState(); render();
+    }
+
+    // =========================================================================
+    // TAB 2: SCHEDULE + ALL MEALS (with Search) + ACADEMIC CALENDAR
+    // =========================================================================
+    function renderSchedule() {
+      const days = ['월','화','수','목','금'];
+      const list = state.weekly[state.selectedDay] || [];
+      const pos = state.schedSeg === 'timetable' ? '0' : state.schedSeg === 'meals' ? '1' : '2';
+      const mq = state.mealSearch.trim().toLowerCase();
+      const sortedMealDates = Object.keys(state.allMealsByDate).sort().filter(dKey => {
+        if (!mq) return true;
+        return (state.allMealsByDate[dKey] || []).some(m =>
+          m.dishes.some(d => (typeof d === 'string' ? d : d.name).toLowerCase().includes(mq))
+        );
+      });
+
+      document.getElementById('tab-schedule').innerHTML = `
+        <div class="stagger">
+          <div class="between">
+            <div>
+              <h1>일정 · 전체 급식</h1>
+              <div class="sub">${DAEWON.schoolName} ${state.settings.grade}학년 ${esc(state.settings.className)}</div>
+            </div>
+            <button class="class-pill" id="sched-pick-class">${state.settings.grade}-${esc(state.settings.className)} ▾</button>
+          </div>
+
+          <div class="seg3" data-pos="${pos}">
+            <div class="seg3-thumb"></div>
+            <button class="${state.schedSeg==='timetable'?'active':''}" data-seg="timetable">주간 시간표</button>
+            <button class="${state.schedSeg==='meals'?'active':''}" data-seg="meals">전체 급식 (${Object.keys(state.allMealsByDate).length})</button>
+            <button class="${state.schedSeg==='calendar'?'active':''}" data-seg="calendar">학사일정</button>
+          </div>
+
+          ${state.schedSeg === 'timetable' ? `
+            <div class="row gap-8" style="margin-top:13px">
+              ${days.map(d => `<button class="chip ${d===state.selectedDay?'active':''}" style="flex:1;text-align:center;border-radius:12px;padding:10px 0" data-day="${d}">${d}</button>`).join('')}
+            </div>
+            <div class="card">
+              <h2 style="margin-bottom:12px">${state.selectedDay}요일 ${state.settings.grade}학년 ${esc(state.settings.className)} 수업</h2>
+              ${state.loading ? `<div class="skel md"></div><div class="skel md"></div>` :
+                list.length ? list.map(p => `
+                  <div class="period-row">
+                    <div class="period-num">${p.period}</div>
+                    <div style="flex:1">
+                      <div style="font-size:15px;font-weight:600">${esc(p.subject)}</div>
+                      <div class="sub" style="margin-top:2px;font-variant-numeric:tabular-nums">${esc(p.timeRange)}</div>
+                    </div>
+                  </div>
+                `).join('') : '<div class="sub">해당 요일에 등록된 NEIS 시간표가 없어요.</div>'}
+            </div>
+          ` : state.schedSeg === 'meals' ? `
+            <div style="margin-top:12px">
+              <input id="meal-search-input" value="${esc(state.mealSearch)}" placeholder="급식 메뉴 검색 (예: 돈가스, 치킨, 보쌈, 뇨끼)" />
+            </div>
+            ${sortedMealDates.length ? sortedMealDates.map(dKey => {
+              const mealsForDay = state.allMealsByDate[dKey] || [];
+              const dday = getDDay(dKey);
+              return `<div class="card" style="padding:17px">
+                <div class="between">
+                  <h2>${fmtYmd(dKey)}</h2>
+                  <span class="badge ${dday.diff<=1 ? 'b-primary' : 'b-neutral'}">${dday.label}</span>
+                </div>
+                ${mealsForDay.map(m => `
+                  <div class="meal-section">
+                    <div class="between" style="margin-bottom:7px">
+                      <span class="badge ${m.mealType==='중식' ? 'b-primary' : m.mealType==='석식' ? 'b-ai' : 'b-green'}">${esc(m.mealType)}</span>
+                      <span style="font-size:12px;font-weight:700;color:var(--text-3)">${esc(m.calories)}</span>
+                    </div>
+                    <div style="font-size:13.5px;line-height:1.68;color:var(--text-1)">${m.dishes.map(d => esc(typeof d==='string'?d:d.name)).join(' · ')}</div>
+                  </div>
+                `).join('')}
+              </div>`;
+            }).join('') : '<div class="card"><div class="sub">검색 조건에 맞는 급식이 없어요.</div></div>'}
+          ` : (state.schedule.length ? state.schedule.map(ev => {
+            const d = getDDay(ev.date);
+            return `<div class="card" style="padding:16px">
+              <div class="between">
+                <div><div class="sub" style="margin:0 0 3px">${fmtYmd(ev.date)}</div><div style="font-size:16px;font-weight:700">${esc(ev.title)}</div></div>
+                <div class="row gap-6">
+                  ${ev.dayType!=='수업일' ? `<span class="badge b-green">${ev.dayType}</span>` : ''}
+                  <span class="badge ${d.diff<=2?'b-red':'b-neutral'}">${d.label}</span>
+                </div>
+              </div>
+            </div>`;
+          }).join('') : '<div class="card"><div class="sub">다가오는 2학년 학사일정이 없어요.</div></div>')}
+        </div>
+      `;
+
+      document.getElementById('sched-pick-class').onclick = openClassPickerModal;
+      document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { state.schedSeg = b.dataset.seg; renderSchedule(); });
+      document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { state.selectedDay = b.dataset.day; renderSchedule(); });
+      const ms = document.getElementById('meal-search-input');
+      if (ms) {
+        ms.oninput = (e) => { state.mealSearch = e.target.value; renderSchedule(); const n = document.getElementById('meal-search-input'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: UNIFIED HUB (2학년 공지 | 과제 AI [Red/Yellow/Green] | 할 일)
+    // =========================================================================
+    function renderHub() {
+      const pos = state.hubSeg === 'notices' ? '0' : state.hubSeg === 'assignments' ? '1' : '2';
+      const visNotices = getVisibleNotices();
+      const allVisAssigns = getVisibleAssignments();
+      const visTodos = getVisibleTodos();
+      const openTodos = visTodos.filter(t => !t.done);
+      const doneTodos = visTodos.filter(t => t.done);
+
+      const redCnt = allVisAssigns.filter(a => a.status !== 'confirmed' && getAssignmentPriority(a).level === 'red').length;
+      const yellowCnt = allVisAssigns.filter(a => a.status !== 'confirmed' && getAssignmentPriority(a).level === 'yellow').length;
+      const greenCnt = allVisAssigns.filter(a => getAssignmentPriority(a).level === 'green').length;
+
+      const filteredAssigns = state.prioFilter === 'all'
+        ? allVisAssigns
+        : allVisAssigns.filter(a => getAssignmentPriority(a).level === state.prioFilter);
+
+      document.getElementById('tab-hub').innerHTML = `
+        <div class="stagger">
+          <div class="between">
+            <div>
+              <h1>공지 · 과제 AI · 할 일</h1>
+              <div class="sub">전학년 포괄 지원 · Outdated (${state.settings.maxAgeDays}일 초과) 자동 제외</div>
+            </div>
+            <div class="row gap-6">
+              <button class="btn-icon" id="hub-riro-sync" title="2학년 리로스쿨 동기화">↻</button>
+              <button class="btn-icon btn-icon-blue" id="hub-add" title="추가">+</button>
+            </div>
+          </div>
+
+          <div style="margin-top:11px">
+            <input id="hub-search-input" value="${esc(state.hubSearch)}" placeholder="공지·과제·할 일 키워드 검색" style="padding:10px 13px;font-size:13.5px" />
+          </div>
+
+          <div class="seg3" data-pos="${pos}">
+            <div class="seg3-thumb"></div>
+            <button class="${state.hubSeg==='notices'?'active':''}" data-hseg="notices">공지 (${visNotices.length})</button>
+            <button class="${state.hubSeg==='assignments'?'active':''}" data-hseg="assignments">과제 AI (${allVisAssigns.length})</button>
+            <button class="${state.hubSeg==='todos'?'active':''}" data-hseg="todos">할 일 (${openTodos.length})</button>
+          </div>
+
+          ${state.hubSeg === 'notices' ? `
+            ${state.discoveredBoards.length ? `
+              <div class="card" style="padding:12px 14px;margin-top:11px">
+                <div style="font-size:11.5px;font-weight:700;color:var(--text-3);margin-bottom:6px">대원국제중 2학년 핵심 게시판 (${state.discoveredBoards.length}개)</div>
+                <div class="chips" style="gap:5px">
+                  ${state.discoveredBoards.map(b => `<span class="badge ${b.count>0?'b-green':'b-neutral'}" style="font-size:10.5px;padding:3px 8px">${esc(b.name)} · ${b.count}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <div class="row gap-8" style="margin-top:11px">
+              <button class="btn-soft" id="btn-paste-notice" style="flex:1">✦ 공지 붙여넣기 · AI 요약</button>
+              <button class="btn-soft" id="btn-mark-all-read" style="background:var(--surface);color:var(--text-2);border:1px solid var(--divider)">모두 읽음</button>
+            </div>
+            ${visNotices.length ? visNotices.map(n => `
+              <div class="card card-clickable" data-open-notice="${n.id}" style="padding:17px">
+                <div class="between" style="margin-bottom:8px">
+                  <div class="row gap-6">
+                    <span class="badge b-primary">${esc(n.board || '공지')}</span>
+                    ${!n.read ? '<span class="badge b-red">NEW</span>' : ''}
+                  </div>
+                  <span style="font-size:12px;color:var(--text-4)">${esc(n.date || '')}</span>
+                </div>
+                <div style="font-size:15.5px;font-weight:700;line-height:1.4">${esc(n.title)}</div>
+                <div class="sub" style="margin-top:5px">${esc((n.summary || '').slice(0, 110))}</div>
+                <div class="divider-top between">
+                  <span style="color:var(--ai);font-weight:600">✦ 전문 확인 · Gemini 할 일 추출</span>
+                  <span>›</span>
+                </div>
+              </div>
+            `).join('') : `
+              <div class="card" style="text-align:center;padding:30px 18px">
+                <div style="font-size:15.5px;font-weight:700">표시할 최신 2학년 공지가 없어요</div>
+                <div class="sub" style="margin-top:6px">오른쪽 위 <b>↻</b>로 리로스쿨을 동기화하거나 <b>공지 붙여넣기</b>를 눌러 보세요.</div>
+              </div>
+            `}
+          ` : state.hubSeg === 'assignments' ? `
+            <!-- Red / Yellow / Green Traffic Light Filter Bar -->
+            <div class="traffic-bar">
+              <button class="traffic-pill ${state.prioFilter==='red'?'active-red':''}" data-pf="red">
+                <span class="row gap-6"><span class="t-dot red"></span>긴급</span><span>${redCnt}</span>
+              </button>
+              <button class="traffic-pill ${state.prioFilter==='yellow'?'active-yellow':''}" data-pf="yellow">
+                <span class="row gap-6"><span class="t-dot yellow"></span>주의</span><span>${yellowCnt}</span>
+              </button>
+              <button class="traffic-pill ${state.prioFilter==='green'?'active-green':''}" data-pf="green">
+                <span class="row gap-6"><span class="t-dot green"></span>여유</span><span>${greenCnt}</span>
+              </button>
+            </div>
+            ${state.prioFilter !== 'all' ? `<button class="btn-soft" id="clear-pf" style="width:100%;margin-top:8px;padding:8px;font-size:12px">전체 중요도 보기 (${allVisAssigns.length}건)</button>` : ''}
+
+            ${filteredAssigns.length ? filteredAssigns.map(a => {
+              const d = getDDay(a.dueDate);
+              const p = getAssignmentPriority(a);
+              const st = a.status === 'confirmed' ? ['최종 확인 완료', 'b-green'] : a.status === 'drafted' ? ['초안 · 확인 대기', 'b-ai'] : ['초안 작성 전', 'b-neutral'];
+              return `<div class="card card-clickable prio-card prio-${p.level}" data-open-assign="${a.id}">
+                <div class="between" style="margin-bottom:9px">
+                  <div class="row gap-6 wrap">
+                    <span class="badge b-primary">${esc(a.subject)}</span>
+                    <span class="badge ${p.badge}">${p.label}</span>
+                    <span class="badge ${st[1]}">${st[0]}</span>
+                  </div>
+                  <span class="dday-pill ${p.badge}">${d.label}</span>
+                </div>
+                <div style="font-size:16.5px;font-weight:700;line-height:1.38">${esc(a.title)}</div>
+                <div class="sub" style="margin-top:5px">${esc(a.description)}</div>
+                <div class="divider-top between">
+                  <span style="color:${a.status==='confirmed'?'var(--green)':'var(--primary)'};font-weight:700">
+                    ${a.status==='confirmed' ? '✓ 최종 확인됨 · 복사/제출' : '✦ Gemini로 초안 작성 & 최종 확인'}
+                  </span>
+                  <span>›</span>
+                </div>
+              </div>`;
+            }).join('') : `
+              <div class="card" style="text-align:center;padding:30px 18px">
+                <div style="font-size:15.5px;font-weight:700">해당 조건의 2학년 과제가 없어요</div>
+                <div class="sub" style="margin-top:6px">오른쪽 위 <b>+</b> 버튼으로 과제를 추가하거나 <b>↻</b>로 동기화해 보세요.</div>
+              </div>
+            `}
+          ` : `
+            <div class="card" style="padding:16px">
+              <div class="row gap-8">
+                <input id="hub-todo-input" placeholder="새 할 일 입력 (예: 영어 수행평가 준비)" />
+                <button class="btn-icon btn-icon-blue" id="hub-todo-add">+</button>
+              </div>
+              <div style="margin-top:10px">
+                ${openTodos.length ? openTodos.map(t => `
+                  <div class="todo-item">
+                    <button class="todo-check" data-t-toggle="${t.id}"></button>
+                    <div style="flex:1" data-t-toggle="${t.id}">
+                      <div class="todo-title">${esc(t.title)}</div>
+                      <div class="sub" style="font-size:11.5px;margin-top:2px">${esc(t.source || '할 일')}${t.dueDate ? ` · ${getDDay(t.dueDate).label}` : ''}</div>
+                    </div>
+                    <button class="btn-icon" style="width:28px;height:28px;font-size:12px;color:var(--text-4)" data-t-del="${t.id}">✕</button>
+                  </div>
+                `).join('') : '<div class="sub" style="padding:14px 0;text-align:center">남은 할 일이 모두 완료되었어요!</div>'}
+              </div>
+            </div>
+            ${doneTodos.length ? `
+              <div class="card" style="padding:16px">
+                <div class="between" style="margin-bottom:6px">
+                  <span style="font-size:13px;font-weight:700;color:var(--text-3)">완료된 할 일 (${doneTodos.length})</span>
+                  <button class="btn-soft" id="clear-done-todos" style="padding:4px 10px;font-size:11.5px;background:var(--subtle);color:var(--text-3)">비우기</button>
+                </div>
+                ${doneTodos.map(t => `
+                  <div class="todo-item done">
+                    <button class="todo-check" data-t-toggle="${t.id}">✓</button>
+                    <div style="flex:1" data-t-toggle="${t.id}"><div class="todo-title">${esc(t.title)}</div></div>
+                    <button class="btn-icon" style="width:28px;height:28px;font-size:12px;color:var(--text-4)" data-t-del="${t.id}">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+
+      const hs = document.getElementById('hub-search-input');
+      if (hs) hs.oninput = (e) => { state.hubSearch = e.target.value; renderHub(); const n = document.getElementById('hub-search-input'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+      document.querySelectorAll('[data-hseg]').forEach(b => b.onclick = () => { state.hubSeg = b.dataset.hseg; renderHub(); });
+      document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { state.prioFilter = state.prioFilter === b.dataset.pf ? 'all' : b.dataset.pf; renderHub(); });
+      const cpf = document.getElementById('clear-pf'); if (cpf) cpf.onclick = () => { state.prioFilter = 'all'; renderHub(); };
+      document.getElementById('hub-riro-sync').onclick = () => syncRiroschoolAll(false);
+      document.getElementById('hub-add').onclick = () => { if (state.hubSeg === 'notices') openPasteNoticeModal(); else openAddAssignmentModal(); };
+
+      const pBtn = document.getElementById('btn-paste-notice'); if (pBtn) pBtn.onclick = openPasteNoticeModal;
+      const mRead = document.getElementById('btn-mark-all-read'); if (mRead) mRead.onclick = () => { state.notices.forEach(n => n.read = true); saveState(); render(); showToast('모든 공지를 읽음 처리했어요.'); };
+      document.querySelectorAll('[data-open-notice]').forEach(el => el.onclick = () => openNoticeModal(el.dataset.openNotice));
+      document.querySelectorAll('[data-open-assign]').forEach(el => el.onclick = () => openAssignmentModal(el.dataset.openAssign));
+
+      const addHubTodo = () => {
+        const inp = document.getElementById('hub-todo-input');
+        if (!inp || !inp.value.trim()) return;
+        state.todos.unshift({ id: `todo-${Date.now()}`, title: inp.value.trim(), source: '직접 추가', dueDate: iso(), done: false });
+        saveState(); render();
+      };
+      const htAdd = document.getElementById('hub-todo-add');
+      if (htAdd) { htAdd.onclick = addHubTodo; document.getElementById('hub-todo-input').onkeydown = (e) => { if (e.key === 'Enter') addHubTodo(); }; }
+      document.querySelectorAll('[data-t-toggle]').forEach(el => el.onclick = () => toggleTodo(el.dataset.tToggle));
+      document.querySelectorAll('[data-t-del]').forEach(el => el.onclick = () => { state.todos = state.todos.filter(t => t.id !== el.dataset.tDel); saveState(); render(); });
+      const clrDone = document.getElementById('clear-done-todos'); if (clrDone) clrDone.onclick = () => { state.todos = state.todos.filter(t => !t.done); saveState(); render(); };
+    }
+
+    // =========================================================================
+    // MODALS (Class Picker [Grade 2], Notice, Add Assignment, Assignment AI + R/Y/G)
+    // =========================================================================
+    function openClassPickerModal() {
+      let g = state.settings.grade;
+      let c = state.settings.className;
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      const paint = () => {
+        root.innerHTML = `
+          <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <div class="between" style="margin-bottom:14px">
+              <h2>대원국제중 학년 · 반 선택</h2>
+              <button class="btn-icon" id="cp-close">✕</button>
+            </div>
+            <span class="label">학년 (1·2·3학년 전체 지원)</span>
+            <div class="row gap-8">
+              ${DAEWON.grades.map(gr => `<button class="chip ${gr===g?'active':''}" style="flex:1;padding:12px;border-radius:14px;text-align:center" data-g="${gr}">${gr}학년</button>`).join('')}
+            </div>
+            <span class="label">반 (5대륙)</span>
+            <div class="chips">
+              ${DAEWON.classes.map(cl => `<button class="chip ${cl===c?'active':''}" style="padding:11px 16px;border-radius:14px" data-c="${cl}">${cl}</button>`).join('')}
+            </div>
+            <button class="btn-primary" id="cp-apply" style="margin-top:20px">${g}학년 ${c} 시간표 적용</button>
+          </div>
+        `;
+        document.getElementById('cp-close').onclick = () => root.classList.add('hidden');
+        root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { g = +b.dataset.g; paint(); });
+        root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { c = b.dataset.c; paint(); });
+        document.getElementById('cp-apply').onclick = () => {
+          state.settings.grade = g; state.settings.className = c; saveState(); root.classList.add('hidden');
+          showToast(`${g}학년 ${c}반으로 전환했어요.`); refreshDaewonNeis();
+        };
+      };
+      paint();
+    }
+
+    function openNoticeModal(id) {
+      const n = state.notices.find(x => x.id === id);
+      if (!n) return;
+      n.read = true; saveState(); updateNavBadge();
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      root.innerHTML = `
+        <div class="modal-sheet">
+          <div class="sheet-handle"></div>
+          <div class="between" style="margin-bottom:14px">
+            <button class="btn-icon" id="n-close">✕</button>
+            <strong style="font-size:15px">2학년 공지 · 할 일 추출</strong>
+            <button class="btn-icon" id="n-del" style="color:var(--text-4)">🗑</button>
+          </div>
+          <div class="card" style="margin-top:0">
+            <div class="between" style="margin-bottom:8px">
+              <span class="badge b-primary">${esc(n.board || '공지')}</span>
+              <span style="font-size:12px;color:var(--text-4)">${esc(n.date || '')}</span>
+            </div>
+            <div style="font-size:18px;font-weight:700;line-height:1.4">${esc(n.title)}</div>
+            <div id="n-body" class="sub" style="margin-top:10px;white-space:pre-wrap;color:var(--text-2)">${esc(n.fullContent || n.summary || '')}</div>
+          </div>
+          <div id="n-ai-out"></div>
+          <button class="btn-primary" id="n-extract" style="margin-top:14px">✦ Gemini로 요약 + 할 일/과제 자동 추출</button>
+          ${n.url ? `<button class="btn-soft" id="n-open-riro" style="width:100%;margin-top:8px">↗ 리로스쿨 원문 페이지 열기</button>` : ''}
+        </div>
+      `;
+      document.getElementById('n-close').onclick = () => { root.classList.add('hidden'); render(); };
+      document.getElementById('n-del').onclick = () => { state.notices = state.notices.filter(x => x.id !== id); saveState(); root.classList.add('hidden'); render(); };
+      const openRiro = document.getElementById('n-open-riro'); if (openRiro) openRiro.onclick = () => window.open(n.url, '_blank');
+
+      if (!n.fullContent && n.url && state.settings.riroBridgeUrl && state.settings.riroStudentId && state.settings.riroPassword) {
+        const dHeaders = { 'Content-Type': 'application/json' };
+        if (state.settings.appPin?.trim()) dHeaders['X-App-Pin'] = state.settings.appPin.trim();
+        fetch(`${state.settings.riroBridgeUrl.replace(/\/+$/, '')}/api/riro/detail`, {
+          method: 'POST', headers: dHeaders,
+          body: JSON.stringify({ riroUrl: DAEWON.riroUrl, id: state.settings.riroStudentId, pw: state.settings.riroPassword, userType: state.settings.riroUserType || '1', url: n.url }),
+        }).then(r => r.json()).then(d => {
+          if (d.ok && d.content) { n.fullContent = d.content; saveState(); const bEl = document.getElementById('n-body'); if (bEl) bEl.textContent = d.content.slice(0, 1200); }
+        }).catch(() => {});
+      }
+
+      document.getElementById('n-extract').onclick = async () => {
+        const btn = document.getElementById('n-extract');
+        btn.disabled = true; btn.classList.add('ai-loading'); btn.textContent = 'Gemini가 공지를 분석 중...';
+        try {
+          const raw = await callGemini(
+            `오늘 날짜 ${iso()}. 아래 대원국제중 2학년 공지를 분석해 순수 JSON만 반환해줘:\n{"summary":"핵심 2줄 요약","todos":[{"title":"할 일/준비물","dueDate":"YYYY-MM-DD"}],"assignments":[{"subject":"과목","title":"과제 제목","description":"요구사항","dueDate":"YYYY-MM-DD"}]}\n\n제목: ${n.title}\n내용: ${n.fullContent || n.summary || n.title}`
+          );
+          const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
+          let aT = 0, aA = 0;
+          (parsed.todos || []).forEach(t => { if (!t.title) return; state.todos.unshift({ id: `ai-t-${Date.now()}-${aT++}`, title: t.title, source: `공지: ${n.title.slice(0,12)}`, dueDate: t.dueDate || iso(), done: false }); });
+          (parsed.assignments || []).forEach(a => { if (!a.title) return; state.assignments.unshift({ id: `ai-a-${Date.now()}-${aA++}`, subject: a.subject || '공지 과제', title: a.title, description: a.description || a.title, dueDate: a.dueDate || iso(), priority: 'auto', url: n.url || DAEWON.riroUrl, status: 'pending', aiDraft: '', finalContent: '' }); });
+          saveState();
+          document.getElementById('n-ai-out').innerHTML = `<div class="briefing-box" style="border-color:var(--primary)"><div style="font-weight:700;color:var(--primary);margin-bottom:6px">✦ Gemini 분석 완료</div><div>${esc(parsed.summary || '')}</div><div class="sub" style="margin-top:8px;color:var(--green)">할 일 ${aT}개 · 과제 ${aA}개 자동 등록 완료!</div></div>`;
+          showToast(`할 일 ${aT}개, 과제 ${aA}개 자동 등록!`);
+        } catch (e) { showToast(e.message); }
+        btn.disabled = false; btn.classList.remove('ai-loading'); btn.textContent = '✦ Gemini로 요약 + 할 일/과제 자동 추출';
+      };
+    }
+
+    function openPasteNoticeModal() {
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      root.innerHTML = `
+        <div class="modal-sheet">
+          <div class="sheet-handle"></div>
+          <div class="between" style="margin-bottom:14px"><button class="btn-icon" id="pn-close">✕</button><strong style="font-size:15px">2학년 공지 등록</strong><div style="width:35px"></div></div>
+          <span class="label">공지 제목</span><input id="pn-title" placeholder="예: 2학년 기말고사 안내 및 준비물" />
+          <span class="label">공지 본문 붙여넣기</span><textarea id="pn-body" rows="6" placeholder="리로스쿨 공지나 가정통신문 내용을 붙여넣으세요."></textarea>
+          <button class="btn-primary" id="pn-save" style="margin-top:14px">공지 등록하고 AI 분석하기</button>
+        </div>
+      `;
+      document.getElementById('pn-close').onclick = () => root.classList.add('hidden');
+      document.getElementById('pn-save').onclick = () => {
+        const body = document.getElementById('pn-body').value.trim();
+        const title = document.getElementById('pn-title').value.trim() || body.slice(0, 26);
+        if (!title) { showToast('제목이나 본문을 입력해 주세요.'); return; }
+        const item = { id: `notice-${Date.now()}`, board: '2학년 공지', title, date: iso(), summary: body.slice(0, 140), fullContent: body, url: DAEWON.riroUrl, read: false };
+        state.notices.unshift(item); saveState(); render(); openNoticeModal(item.id);
+      };
+    }
+
+    function openAddAssignmentModal() {
+      let prio = 'auto';
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      const paintPrio = () => root.querySelectorAll('[data-add-prio]').forEach(b => b.classList.toggle('active', b.dataset.addPrio === prio));
+      root.innerHTML = `
+        <div class="modal-sheet">
+          <div class="sheet-handle"></div>
+          <div class="between" style="margin-bottom:14px"><button class="btn-icon" id="a-close">✕</button><strong style="font-size:15px">${state.settings.grade}학년 과제 추가 (D-Day)</strong><div style="width:35px"></div></div>
+          <span class="label">리로스쿨 공지 붙여넣기 → Gemini 자동 추출</span>
+          <textarea id="a-raw" rows="3" placeholder="과제 안내 글을 붙여넣고 아래 버튼을 누르면 과목·제목·마감일이 자동 입력돼요"></textarea>
+          <button class="btn-soft" id="a-parse" style="width:100%;margin-top:8px">✦ Gemini로 자동 분석</button>
+          <span class="label">과목</span><input id="a-sub" placeholder="예: 국어, 영어, 과학, 사회" />
+          <span class="label">과제 제목</span><input id="a-title" placeholder="예: 독서 감상문 작성" />
+          <span class="label">마감일 (D-Day 자동 계산)</span><input id="a-due" type="date" value="${iso(addDays(new Date(), 1))}" />
+          <span class="label">중요도 단계 (Red / Yellow / Green)</span>
+          <div class="chips">
+            <button class="chip active" data-add-prio="auto">자동 (D-Day 기준)</button>
+            <button class="chip" data-add-prio="red">🔴 RED (긴급)</button>
+            <button class="chip" data-add-prio="yellow">🟡 YELLOW (주의)</button>
+            <button class="chip" data-add-prio="green">🟢 GREEN (여유)</button>
+          </div>
+          <span class="label">요구사항</span><textarea id="a-desc" rows="3" placeholder="분량 및 평가 기준"></textarea>
+          <button class="btn-primary" id="a-save" style="margin-top:14px">과제 추가하기</button>
+        </div>
+      `;
+      document.getElementById('a-close').onclick = () => root.classList.add('hidden');
+      root.querySelectorAll('[data-add-prio]').forEach(b => b.onclick = () => { prio = b.dataset.addPrio; paintPrio(); });
+      document.getElementById('a-parse').onclick = async () => {
+        const raw = document.getElementById('a-raw').value.trim();
+        if (!raw) return;
+        const btn = document.getElementById('a-parse'); btn.textContent = '분석 중...'; btn.disabled = true;
+        try {
+          const res = await callGemini(`오늘 날짜 ${iso()}. 순수 JSON만 반환: {"subject":"","title":"","description":"","dueDate":"YYYY-MM-DD"}\n\n${raw}`);
+          const parsed = JSON.parse(res.replace(/```json|```/gi, '').trim());
+          document.getElementById('a-sub').value = parsed.subject || '';
+          document.getElementById('a-title').value = parsed.title || '';
+          document.getElementById('a-due').value = parsed.dueDate || iso();
+          document.getElementById('a-desc').value = parsed.description || raw;
+          showToast('과제 정보를 자동으로 채웠어요.');
+        } catch (e) { showToast(e.message); }
+        btn.textContent = '✦ Gemini로 자동 분석'; btn.disabled = false;
+      };
+      document.getElementById('a-save').onclick = () => {
+        const title = document.getElementById('a-title').value.trim();
+        if (!title) { showToast('과제 제목을 입력해 주세요.'); return; }
+        const created = {
+          id: `dw-${Date.now()}`, subject: document.getElementById('a-sub').value.trim() || '일반',
+          title, dueDate: document.getElementById('a-due').value || iso(), priority: prio,
+          description: document.getElementById('a-desc').value.trim() || title,
+          url: DAEWON.riroUrl, status: 'pending', aiDraft: '', finalContent: '',
+        };
+        state.assignments.unshift(created);
+        state.todos.unshift({ id: `todo-a-${created.id}`, title: `[과제] ${title}`, source: created.subject, dueDate: created.dueDate, done: false });
+        saveState(); root.classList.add('hidden'); render();
+        openAssignmentModal(created.id);
+      };
+    }
+
+    function openAssignmentModal(id) {
+      const item = state.assignments.find(a => a.id === id);
+      if (!item) return;
+      let tone = '감상문', len = '보통 (~700자)';
+      const root = document.getElementById('modal-root');
+      root.className = 'modal-backdrop';
+      const p = getAssignmentPriority(item);
+      const d = getDDay(item.dueDate);
+
+      root.innerHTML = `
+        <div class="modal-sheet">
+          <div class="sheet-handle"></div>
+          <div class="between" style="margin-bottom:14px">
+            <button class="btn-icon" id="m-close">✕</button>
+            <strong style="font-size:15px">과제 AI 작성 · 최종 확인</strong>
+            <button class="btn-icon" id="m-del" style="color:var(--text-4)">🗑</button>
+          </div>
+          <div class="card prio-card prio-${p.level}" style="margin-top:0">
+            <div class="between" style="margin-bottom:8px">
+              <div class="row gap-6"><span class="badge b-primary">${esc(item.subject)}</span><span class="badge ${p.badge}">${p.label}</span></div>
+              <span class="dday-pill ${p.badge}">${d.label}</span>
+            </div>
+            <div style="font-size:17.5px;font-weight:700">${esc(item.title)}</div>
+            <div class="sub">${esc(item.description)}</div>
+          </div>
+
+          <span class="label">중요도 단계 (Red / Yellow / Green)</span>
+          <div class="chips">
+            ${[['auto','자동'],['red','🔴 RED'],['yellow','🟡 YELLOW'],['green','🟢 GREEN']].map(([v,lbl]) =>
+              `<button class="chip ${(item.priority||'auto')===v?'active':''}" data-mprio="${v}">${lbl}</button>`
+            ).join('')}
+          </div>
+
+          <span class="label">작성 형식</span>
+          <div class="chips">${['감상문','보고서','핵심요약','자유서술'].map(t => `<button class="chip ${t===tone?'active':''}" data-tone="${t}">${t}</button>`).join('')}</div>
+          <span class="label">분량</span>
+          <div class="chips">${['짧게 (~350자)','보통 (~700자)','자세히 (~1100자)'].map(l => `<button class="chip ${l===len?'active':''}" data-len="${l}">${l}</button>`).join('')}</div>
+          <span class="label">내 생각 / 꼭 넣을 키워드 (선택)</span>
+          <input id="m-notes" placeholder="예: 수업 시간에 배운 핵심 내용을 연결해서 쓰고 싶어" />
+          <button class="btn-primary" id="m-gen" style="margin-top:14px">✦ Gemini로 과제 초안 작성</button>
+
+          <div class="between" style="margin-top:18px;margin-bottom:6px">
+            <span class="label" style="margin:0">초안 검토 · 직접 수정</span>
+            <span id="m-count" style="font-size:12px;color:var(--text-4)">0자</span>
+          </div>
+          <textarea id="m-draft" rows="8" placeholder="Gemini 초안이 여기에 표시돼요. 직접 읽고 수정한 뒤 최종 확인을 진행하세요.">${esc(item.finalContent || item.aiDraft || '')}</textarea>
+
+          <div class="row gap-8" style="margin-top:14px">
+            ${item.status === 'confirmed' ? `<button class="btn-soft" id="m-riro" style="padding:14px">리로스쿨 열기</button>` : ''}
+            <button class="btn-primary" id="m-confirm">✓ 최종 확인 후 확정하기</button>
+          </div>
+        </div>
+      `;
+
+      const draftEl = document.getElementById('m-draft');
+      const updateCount = () => document.getElementById('m-count').textContent = `공백 포함 ${draftEl.value.length}자`;
+      draftEl.oninput = updateCount; updateCount();
+      document.getElementById('m-close').onclick = () => root.classList.add('hidden');
+      document.getElementById('m-del').onclick = () => {
+        state.assignments = state.assignments.filter(a => a.id !== id);
+        state.todos = state.todos.filter(t => t.id !== `todo-a-${id}`);
+        saveState(); root.classList.add('hidden'); render();
+      };
+      root.querySelectorAll('[data-mprio]').forEach(b => b.onclick = () => {
+        item.priority = b.dataset.mprio; saveState(); render(); openAssignmentModal(id);
+      });
+      root.querySelectorAll('[data-tone]').forEach(b => b.onclick = () => { tone = b.dataset.tone; root.querySelectorAll('[data-tone]').forEach(x => x.classList.toggle('active', x.dataset.tone === tone)); });
+      root.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { len = b.dataset.len; root.querySelectorAll('[data-len]').forEach(x => x.classList.toggle('active', x.dataset.len === len)); });
+      document.getElementById('m-gen').onclick = async () => {
+        const btn = document.getElementById('m-gen');
+        btn.disabled = true; btn.classList.add('ai-loading'); btn.textContent = 'Gemini가 초안을 쓰고 있어요...';
+        try {
+          const notes = document.getElementById('m-notes').value.trim();
+          const draft = await callGemini(
+            `학교: 대원국제중학교 2학년\n과목: ${item.subject}\n제목: ${item.title}\n요구사항: ${item.description}\n형식: ${tone}\n분량: ${len}\n${notes ? '반영할 내 생각: '+notes : ''}\n마크다운 기호 없이 리로스쿨에 붙여넣기 좋은 자연스러운 중2 과제 초안 본문만 써줘.`,
+            '당신은 한국 중학교 2학년 학생의 과제 초안 작성을 돕는 학습 보조 AI입니다.'
+          );
+          draftEl.value = draft; updateCount(); item.aiDraft = draft; item.status = 'drafted'; saveState(); render();
+        } catch (e) { showToast(e.message); }
+        btn.disabled = false; btn.classList.remove('ai-loading'); btn.textContent = '✦ Gemini로 초안 다시 작성';
+      };
+      const riroBtn = document.getElementById('m-riro');
+      if (riroBtn) riroBtn.onclick = () => window.open(item.url || DAEWON.riroUrl, '_blank');
+      document.getElementById('m-confirm').onclick = () => {
+        if (!draftEl.value.trim()) { showToast('먼저 초안을 작성해 주세요.'); return; }
+        openFinalConfirmGate(item, draftEl.value);
+      };
+    }
+
+    function openFinalConfirmGate(item, text) {
+      const cRoot = document.getElementById('confirm-root');
+      cRoot.className = 'modal-backdrop';
+      cRoot.innerHTML = `
+        <div class="confirm-box">
+          <span class="badge b-primary">최종 확인 단계</span>
+          <h2 style="margin-top:12px;font-size:19px">제출 전 최종 확인이 필요해요</h2>
+          <div class="sub">자동 제출은 하지 않아요. 직접 검토 후 승인하면 최종본으로 저장하고 클립보드에 복사해 드려요.</div>
+          <div class="briefing-box" style="max-height:110px;overflow:hidden;margin-top:14px">
+            <div style="color:var(--primary);font-weight:700;margin-bottom:4px">${esc(item.subject)} · 공백 포함 ${text.length}자</div>
+            ${esc(text.slice(0, 180))}${text.length > 180 ? '...' : ''}
+          </div>
+          <label class="check-row"><input type="checkbox" id="chk1" /><span>AI가 작성한 내용을 직접 읽고 사실관계와 표현을 확인·수정했어요.</span></label>
+          <label class="check-row"><input type="checkbox" id="chk2" /><span>최종본으로 확정하고 대원중 리로스쿨 제출용으로 복사할게요.</span></label>
+          <div class="row gap-8" style="margin-top:16px">
+            <button class="btn-soft" id="c-cancel" style="flex:1;padding:13px;background:var(--subtle);color:var(--text-2)">다시 수정</button>
+            <button class="btn-primary" id="c-approve" style="flex:1.4;padding:13px" disabled>최종 승인 · 복사</button>
+          </div>
+        </div>
+      `;
+      const chk1 = document.getElementById('chk1'), chk2 = document.getElementById('chk2'), appBtn = document.getElementById('c-approve');
+      const sync = () => appBtn.disabled = !(chk1.checked && chk2.checked);
+      chk1.onchange = sync; chk2.onchange = sync;
+      document.getElementById('c-cancel').onclick = () => cRoot.classList.add('hidden');
+      appBtn.onclick = async () => {
+        item.finalContent = text; item.status = 'confirmed';
+        state.todos.forEach(t => { if (t.id === `todo-a-${item.id}`) t.done = true; });
+        saveState();
+        try { await navigator.clipboard.writeText(text); } catch {}
+        cRoot.classList.add('hidden'); document.getElementById('modal-root').classList.add('hidden');
+        render(); showToast('최종 확인 완료! 클립보드에 복사되었어요.');
+      };
+    }
+
+    // =========================================================================
+    // TAB 4: SETTINGS (Ultimate: Theme, Grade-2 Filter, Allergies, Gemini, Riro, Server)
+    // =========================================================================
+    function renderSettings() {
+      const s = state.settings;
+      const myAl = new Set(s.myAllergies || []);
+      const commonAllergies = ['난류','우유','땅콩','대두','밀','새우','복숭아','토마토','호두','조개류'];
+
+      document.getElementById('tab-settings').innerHTML = `
+        <div class="stagger">
+          <h1>설정</h1>
+
+          <!-- Appearance (Light / Dark / System) -->
+          <div class="card">
+            <h2>화면 테마 (토스 스타일)</h2>
+            <div class="sub">라이트모드·다크모드·시스템 자동 전환을 지원해요</div>
+            <div class="row gap-8" style="margin-top:12px">
+              ${[['dark','🌙 다크'],['light','☀️ 라이트'],['system','📱 시스템']].map(([v,lbl]) =>
+                `<button class="chip ${(s.theme||'dark')===v?'active':''}" style="flex:1;border-radius:12px" data-set-theme="${v}">${lbl}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <!-- Daewon All-Grade Settings + Outdated Cutoff -->
+          <div class="card">
+            <div class="between">
+              <div><h2>${DAEWON.schoolName} 학년 · 반</h2><div class="sub">1·2·3학년 전체 지원 · 오래된(Outdated) 공지 자동 제외</div></div>
+              <span class="badge b-green">${s.grade}학년 ${esc(s.className)}</span>
+            </div>
+            <span class="label">학년 선택 (1 · 2 · 3학년)</span>
+            <div class="row gap-8">
+              ${DAEWON.grades.map(gr => `<button class="chip ${s.grade===gr?'active':''}" style="flex:1;border-radius:12px" data-set-grade="${gr}">${gr}학년</button>`).join('')}
+            </div>
+            <span class="label">반 선택 (5대륙)</span>
+            <div class="chips" style="margin-top:4px">
+              ${DAEWON.classes.map(cl => `<button class="chip ${s.className===cl?'active':''}" style="border-radius:12px" data-set-class="${cl}">${cl}</button>`).join('')}
+            </div>
+            <span class="label">Outdated 공지 자동 제외 기준</span>
+            <div class="row gap-8">
+              ${[14, 30, 60].map(d => `<button class="chip ${(s.maxAgeDays||30)===d?'active':''}" style="flex:1;border-radius:12px" data-set-age="${d}">최근 ${d}일</button>`).join('')}
+            </div>
+            <span class="label">내 급식 알레르기 경고 (선택 시 빨간 배지 표시)</span>
+            <div class="chips" style="margin-top:4px">
+              ${commonAllergies.map(al => `<button class="chip ${myAl.has(al)?'active':''}" style="padding:6px 11px;font-size:12px" data-al="${al}">${al}</button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Supabase Auth + Cloud Sync -->
+          <div class="card">
+            <div class="between">
+              <div>
+                <h2>Supabase 로그인 · 클라우드 동기화</h2>
+                <div class="sub">${supaUser ? `로그인됨: ${esc(supaUser.email)}` : '이메일 로그인으로 아이폰·PC 간 할 일·과제·설정을 동기화해요'}</div>
+              </div>
+              <span class="badge ${supaUser ? 'b-green' : 'b-neutral'}">${supaUser ? '로그인됨' : '비로그인'}</span>
+            </div>
+            <span class="label">Supabase Project URL</span>
+            <input id="s-supa-url" value="${esc(s.supabaseUrl || '')}" placeholder="https://xxxxx.supabase.co" autocomplete="off" />
+            <span class="label">Supabase Anon Key</span>
+            <input id="s-supa-key" type="password" value="${esc(s.supabaseAnonKey || '')}" placeholder="eyJhbGciOi..." autocomplete="off" />
+            ${supaUser ? `
+              <div class="row gap-8" style="margin-top:12px">
+                <button class="btn-soft" id="s-cloud-save" style="flex:1">☁ 클라우드 저장</button>
+                <button class="btn-soft" id="s-cloud-load" style="flex:1">⬇ 불러오기</button>
+              </div>
+              <button class="btn-soft" id="s-supa-logout" style="width:100%;margin-top:8px;background:var(--subtle);color:var(--text-2)">로그아웃</button>
+            ` : `
+              <span class="label">이메일</span>
+              <input id="s-supa-email" type="email" placeholder="student@example.com" autocomplete="email" />
+              <span class="label">비밀번호 (6자 이상)</span>
+              <input id="s-supa-pw" type="password" placeholder="비밀번호" autocomplete="current-password" />
+              <div class="row gap-8" style="margin-top:12px">
+                <button class="btn-primary" id="s-supa-signin" style="flex:1;padding:12px;font-size:14px">로그인</button>
+                <button class="btn-soft" id="s-supa-signup" style="flex:1;padding:12px">회원가입</button>
+              </div>
+            `}
+          </div>
+
+          <!-- Gemini API -->
+          <div class="card">
+            <h2>Gemini API 설정</h2>
+            <div class="sub">API 키를 입력하고 모델(3.8 Flash / Hydrogen / Neon)을 선택하세요.</div>
+            <span class="label">Gemini API 키</span>
+            <div class="row gap-8">
+              <input id="s-gemini" type="password" value="${esc(s.geminiApiKey)}" placeholder="AIzaSy... (API 키 입력)" />
+              <button class="btn-icon" id="s-toggle-key">👁</button>
+            </div>
+            <span class="label">모델 선택</span>
+            <div class="row gap-8">
+              ${GEMINI_MODELS.map(m => `
+                <button class="chip ${s.geminiModel===m.id?'active':''}" style="flex:1;padding:10px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px" data-model="${m.id}">
+                  <span style="font-size:13px;font-weight:700">${m.label}</span>
+                  <span style="font-size:10px;opacity:0.75">${m.desc}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button class="btn-soft" id="s-test-gemini" style="width:100%;margin-top:12px">✦ ${(GEMINI_MODELS.find(m=>m.id===s.geminiModel)||GEMINI_MODELS[0]).label} 연결 테스트</button>
+          </div>
+
+          <!-- Riroschool Login -->
+          <div class="card">
+            <div class="between">
+              <div><h2>대원국제중 리로스쿨 로그인</h2><div class="sub">2학년 핵심 13개 게시판만 빠르게 동기화해요</div></div>
+              <span class="badge ${s.riroConnected ? 'b-green' : 'b-neutral'}">${s.riroConnected ? '연동됨' : '미연동'}</span>
+            </div>
+            <span class="label">회원 유형</span>
+            <div class="row gap-8">
+              ${[['1','학생'],['2','학부모'],['3','교사']].map(([v,lbl]) => `<button class="chip ${(s.riroUserType||'1')===v?'active':''}" style="flex:1;border-radius:12px" data-utype="${v}">${lbl}</button>`).join('')}
+            </div>
+            <span class="label">아이디 (통합가입 회원은 이메일 입력)</span>
+            <input id="s-riro-id" value="${esc(s.riroStudentId || '')}" placeholder="아이디 또는 이메일" autocomplete="username" />
+            <span class="label">비밀번호</span>
+            <div class="row gap-8">
+              <input id="s-riro-pw" type="password" value="${esc(s.riroPassword || '')}" placeholder="리로스쿨 비밀번호" autocomplete="current-password" />
+              <button class="btn-icon" id="s-toggle-riro-pw">👁</button>
+            </div>
+            <button class="btn-primary" id="s-riro-login" style="margin-top:14px">로그인 후 2학년 공지·과제 동기화</button>
+            <button class="btn-soft" id="s-riro-web" style="width:100%;margin-top:8px">↗ 대원국제중 리로스쿨 로그인 창 열기</button>
+          </div>
+
+          <!-- Vercel Server & NEIS -->
+          <div class="card">
+            <h2>Vercel 서버 · 표면웹 연동</h2>
+            <span class="label">서버 주소 (Vercel / 로컬 접속 시 자동 인식)</span>
+            <input id="s-bridge-url" value="${esc(s.riroBridgeUrl)}" placeholder="https://daewon-today.vercel.app" />
+            <span class="label">NEIS 오픈 API 키 (선택 · 넣으면 30일치 급식 & 6~7교시)</span>
+            <input id="s-neis-key" value="${esc(s.neisApiKey)}" placeholder="비워두어도 2주치 전체 급식·시간표 자동 연동" />
+            <button class="btn-primary" id="s-save" style="margin-top:16px">전체 설정 저장하기</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-set-theme]').forEach(b => b.onclick = () => { state.settings.theme = b.dataset.setTheme; applyTheme(); saveState(); render(); });
+      document.querySelectorAll('[data-set-grade]').forEach(b => b.onclick = () => { state.settings.grade = +b.dataset.setGrade; saveState(); showToast(`${state.settings.grade}학년 ${state.settings.className}반 적용!`); refreshDaewonNeis(); });
+      document.querySelectorAll('[data-set-class]').forEach(b => b.onclick = () => { state.settings.className = b.dataset.setClass; saveState(); showToast(`${state.settings.grade}학년 ${state.settings.className}반 적용!`); refreshDaewonNeis(); });
+
+      // Supabase Auth Handlers
+      const saveSupaInputs = () => {
+        state.settings.supabaseUrl = document.getElementById('s-supa-url').value.trim();
+        state.settings.supabaseAnonKey = document.getElementById('s-supa-key').value.trim();
+        saveState();
+      };
+      const sSignIn = document.getElementById('s-supa-signin');
+      if (sSignIn) sSignIn.onclick = async () => {
+        saveSupaInputs();
+        const sb = getSupabase();
+        if (!sb) { showToast('Supabase Project URL과 Anon Key를 먼저 입력해 주세요.'); return; }
+        const email = document.getElementById('s-supa-email').value.trim();
+        const password = document.getElementById('s-supa-pw').value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { showToast(`로그인 실패: ${error.message}`); return; }
+        supaUser = data.user;
+        render();
+        showToast('Supabase 로그인 성공!');
+      };
+      const sSignUp = document.getElementById('s-supa-signup');
+      if (sSignUp) sSignUp.onclick = async () => {
+        saveSupaInputs();
+        const sb = getSupabase();
+        if (!sb) { showToast('Supabase Project URL과 Anon Key를 먼저 입력해 주세요.'); return; }
+        const email = document.getElementById('s-supa-email').value.trim();
+        const password = document.getElementById('s-supa-pw').value;
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) { showToast(`회원가입 실패: ${error.message}`); return; }
+        supaUser = data.user || null;
+        render();
+        showToast(data.session ? '회원가입 및 로그인 완료!' : '인증 메일을 보냈어요. 메일함을 확인해 주세요!');
+      };
+      const sLogout = document.getElementById('s-supa-logout');
+      if (sLogout) sLogout.onclick = async () => {
+        const sb = getSupabase(); if (sb) await sb.auth.signOut();
+        supaUser = null; render(); showToast('로그아웃했어요.');
+      };
+      const cSave = document.getElementById('s-cloud-save'); if (cSave) cSave.onclick = cloudSaveData;
+      const cLoad = document.getElementById('s-cloud-load'); if (cLoad) cLoad.onclick = cloudLoadData;
+      document.querySelectorAll('[data-set-age]').forEach(b => b.onclick = () => { state.settings.maxAgeDays = +b.dataset.setAge; saveState(); render(); showToast(`최근 ${state.settings.maxAgeDays}일 이내 공지만 표시해요.`); });
+      document.querySelectorAll('[data-al]').forEach(b => b.onclick = () => {
+        const al = b.dataset.al;
+        const set = new Set(state.settings.myAllergies || []);
+        if (set.has(al)) set.delete(al); else set.add(al);
+        state.settings.myAllergies = Array.from(set);
+        saveState(); render();
+      });
+      document.getElementById('s-toggle-key').onclick = () => { const i = document.getElementById('s-gemini'); i.type = i.type==='password'?'text':'password'; };
+      document.getElementById('s-toggle-riro-pw').onclick = () => { const i = document.getElementById('s-riro-pw'); i.type = i.type==='password'?'text':'password'; };
+      document.querySelectorAll('[data-model]').forEach(b => b.onclick = () => { state.settings.geminiModel = b.dataset.model; saveState(); renderSettings(); });
+      document.querySelectorAll('[data-utype]').forEach(b => b.onclick = () => { state.settings.riroUserType = b.dataset.utype; saveState(); renderSettings(); });
+      document.getElementById('s-riro-web').onclick = () => window.open(`${DAEWON.riroUrl}/user.php?action=signin`, '_blank');
+      document.getElementById('s-riro-login').onclick = async () => {
+        state.settings.riroStudentId = document.getElementById('s-riro-id').value.trim();
+        state.settings.riroPassword = document.getElementById('s-riro-pw').value;
+        state.settings.riroBridgeUrl = document.getElementById('s-bridge-url').value.trim();
+        saveState();
+        const btn = document.getElementById('s-riro-login');
+        btn.disabled = true; btn.textContent = '공지·과제 동기화 중...';
+        const ok = await syncRiroschoolAll(false);
+        btn.disabled = false; btn.textContent = '로그인 후 공지·과제 동기화';
+        if (ok) { state.hubSeg = 'notices'; switchTab('hub'); }
+      };
+      document.getElementById('s-test-gemini').onclick = async () => {
+        state.settings.geminiApiKey = document.getElementById('s-gemini').value.trim(); saveState();
+        const btn = document.getElementById('s-test-gemini');
+        btn.disabled = true; btn.textContent = '연결 확인 중...';
+        try { showToast((await callGemini('한국어로 딱 한 줄 "연결 완료!"로 시작해 인사해줘.')).slice(0, 56)); } catch (e) { showToast(e.message); }
+        btn.disabled = false; btn.textContent = `✦ ${(GEMINI_MODELS.find(m=>m.id===state.settings.geminiModel)||GEMINI_MODELS[0]).label} 연결 테스트`;
+      };
+      document.getElementById('s-save').onclick = () => {
+        state.settings.geminiApiKey = document.getElementById('s-gemini').value.trim();
+        state.settings.riroStudentId = document.getElementById('s-riro-id').value.trim();
+        state.settings.riroPassword = document.getElementById('s-riro-pw').value;
+        state.settings.riroBridgeUrl = document.getElementById('s-bridge-url').value.trim();
+        state.settings.supabaseUrl = document.getElementById('s-supa-url').value.trim();
+        state.settings.supabaseAnonKey = document.getElementById('s-supa-key').value.trim();
+        state.settings.neisApiKey = document.getElementById('s-neis-key').value.trim();
+        saveState(); refreshDaewonNeis(); showToast('설정이 저장되었어요.');
+      };
+    }
+
+    // =========================================================================
+    // Navigation & Boot
+    // =========================================================================
+    function switchTab(tab) {
+      state.tab = tab;
+      ['today','schedule','hub','settings'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== tab));
+      document.querySelectorAll('nav.tab-bar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      applyTheme();
+      updateNavBadge();
+      renderToday(); renderSchedule(); renderHub(); renderSettings();
+    }
+
+    document.querySelectorAll('nav.tab-bar button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    applyTheme();
+    initSupabaseSession();
+    setTimeout(() => { const sp = document.getElementById('splash'); if (sp) sp.classList.add('hide'); }, 420);
+    refreshDaewonNeis();
+  </script>
+</body>
+</html>
